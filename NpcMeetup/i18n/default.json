@@ -1,0 +1,30 @@
+{
+  "menu.where": "Ask {{npc}} to meet you where?",
+  "menu.day": "Meet at {{place}} on which day?",
+  "menu.time": "At what time?",
+  "menu.cancel": "Never mind",
+
+  "day.today": "today",
+  "day.tomorrow": "tomorrow",
+  "day.on": "on {{date}}",
+  "when": "{{day}} at {{time}}",
+
+  "reply.accepted": "Sure, I'll meet you at {{place}} {{when}}. Don't keep me waiting!",
+  "reply.excluded": "Sorry, I can't really get away from here.",
+  "reply.notenoughhearts": "Hmm... I don't think we know each other well enough for that yet.",
+  "reply.alreadyplanned": "We already have plans, remember?",
+  "reply.toomanymeetups": "You've got a lot of plans already. Maybe another time?",
+  "reply.festivalday": "That's a festival day! Everyone will be busy.",
+  "reply.toofarahead": "That's too far off for me to plan.",
+  "reply.toosoon": "That's a bit too soon, I couldn't get there in time.",
+  "reply.placeclosed": "It won't be open then.",
+  "reply.unknownplace": "Where is that?",
+
+  "meet.ontime": "Hey, you made it! It's nice to hang out at {{place}} for a bit.",
+  "meet.late": "There you are! I was starting to think you'd forgotten. Glad you came.",
+
+  "hud.reminder": "Meetup today: {{npc}} at {{place}}, {{time}}",
+  "hud.missed": "{{npc}} waited for you at {{place}}, but you never came.",
+  "hud.cancelled": "{{npc}} can't make your meetup at {{place}} today.",
+  "hud.host-only": "Only the host can plan meetups."
+}
