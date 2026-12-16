@@ -122,12 +122,54 @@ public class MeetupRulesTests
     }
 
     [Fact]
+    public void DefaultConfigMatchesTheDocumentedValues()
+    {
+        Assert.True(Config.Enabled);
+        Assert.Equal("N", Config.AskKey);
+        Assert.Equal(2, Config.MinHearts);
+        Assert.Equal(3, Config.MaxActiveMeetups);
+        Assert.Equal(3, Config.MaxDaysAhead);
+        Assert.Equal(60, Config.MinLeadMinutes);
+        Assert.Equal(120, Config.WaitMinutes);
+        Assert.Equal(80, Config.FriendshipReward);
+        Assert.Equal(50, Config.MissedPenalty);
+        Assert.Equal(new[] { 900, 1200, 1500, 1800, 2000 }, Config.TimeOptions);
+        Assert.Equal(new[] { "Krobus", "Dwarf", "Sandy", "Leo" }, Config.ExcludedNpcs);
+    }
+
+    [Fact]
     public void DefaultPlacesHaveUniqueIdsAndNames()
     {
         List<MeetingPlace> places = ModConfig.DefaultPlaces();
         Assert.Equal(places.Count, places.Select(p => p.Id).Distinct().Count());
         Assert.All(places, p => Assert.False(string.IsNullOrWhiteSpace(p.Name)));
         Assert.All(places, p => Assert.True(p.X > 0 && p.Y > 0));
+        Assert.Equal(new[] { "saloon", "square", "beach", "lake", "forest", "museum" }, places.Select(p => p.Id));
+    }
+
+    [Fact]
+    public void DefaultPlacesUseTheDocumentedOpeningHours()
+    {
+        MeetingPlace saloon = Config.Places.Single(p => p.Id == "saloon");
+        MeetingPlace museum = Config.Places.Single(p => p.Id == "museum");
+        Assert.Equal((1200, 2400), (saloon.OpenFrom, saloon.OpenTo));
+        Assert.Equal((800, 1800), (museum.OpenFrom, museum.OpenTo));
+        Assert.Equal(new[] { 900, 1200, 1500 }, MeetupRules.AvailableTimes(Config, museum, 1, 600));
+    }
+
+    [Fact]
+    public void MaxDaysAheadZeroOnlyAllowsToday()
+    {
+        var config = new ModConfig { MaxDaysAhead = 0 };
+        Assert.Equal(AskResult.Accepted, MeetupRules.Evaluate(config, "Clint", 4, new List<Meetup>(), "saloon", 10, 10, 1500, 900, _ => false));
+        Assert.Equal(AskResult.TooFarAhead, MeetupRules.Evaluate(config, "Clint", 4, new List<Meetup>(), "saloon", 10, 11, 1500, 900, _ => false));
+    }
+
+    [Fact]
+    public void ThirdDayAheadIsAccepted()
+    {
+        Assert.Equal(AskResult.Accepted, Ask(day: 13));
+        Assert.Equal(AskResult.TooFarAhead, Ask(day: 14));
     }
 
     [Fact]

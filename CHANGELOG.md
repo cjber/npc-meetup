@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Turning `Enabled` off in `config.json` now stops all meetup reminders, schedules and penalties, not only asks.
+
 ## [1.0.0]
 
 ### Added

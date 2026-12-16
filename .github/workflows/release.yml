@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check tag matches the version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must be vX.Y.Z, got $TAG" >&2
+            exit 1
+          fi
+          version="${TAG#v}"
+          manifest="$(python3 -c 'import json; print(json.load(open("NpcMeetup/manifest.json"))["Version"])')"
+          if [ "$manifest" != "$version" ]; then
+            echo "Tag $TAG does not match manifest.json Version $manifest" >&2
+            exit 1
+          fi
+          csproj="$(python3 -c 'import xml.etree.ElementTree as E; print(E.parse("NpcMeetup/NpcMeetup.csproj").findtext(".//Version"))')"
+          if [ "$csproj" != "$version" ]; then
+            echo "Tag $TAG does not match csproj Version $csproj" >&2
+            exit 1
+          fi
+      - name: Extract release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          python3 - "$version" > release-notes.md <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          version = sys.argv[1]
+          text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+          if not match or not match.group(1).strip():
+              raise SystemExit(f"CHANGELOG.md has no section for {version}")
+          print(match.group(1).strip())
+          PY
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --title "NPC Meetup $TAG" --notes-file release-notes.md --verify-tag

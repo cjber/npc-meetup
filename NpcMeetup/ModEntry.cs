@@ -28,6 +28,11 @@ public sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         this.config = helper.ReadConfig<ModConfig>();
+        if (!this.config.Enabled)
+        {
+            this.Monitor.Log("Disabled in config.json; doing nothing.", LogLevel.Info);
+            return;
+        }
         this.askKey = KeybindList.Parse(this.config.AskKey);
 
         helper.Events.GameLoop.SaveLoaded += (_, _) => this.Load();
@@ -273,7 +278,7 @@ public sealed class ModEntry : Mod
 
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
-        if (!this.config.Enabled || !Context.IsPlayerFree)
+        if (!Context.IsPlayerFree)
             return;
 
         if (e.Button.IsActionButton() && this.TryMeet(e))

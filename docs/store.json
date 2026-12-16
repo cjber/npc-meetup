@@ -1,0 +1,6 @@
+{
+  "name": "NPC Meetup",
+  "summary": "Ask a villager to meet you at a place, day and time you choose. They walk there and wait for you.",
+  "categories": ["Gameplay", "NPCs"],
+  "gameVersions": ["1.6"]
+}

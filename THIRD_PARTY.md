@@ -1,0 +1,9 @@
+# Third-party notices
+
+NPC Meetup has no vendored code, data or art from other projects.
+
+## Dependencies
+
+- [SMAPI](https://smapi.io/): mod loader the mod runs on. MIT licence.
+- [Pathoschild.Stardew.ModBuildConfig](https://smapi.io/package/readme) 4.4.0: NuGet build package that finds the Stardew Valley install and references the game and SMAPI assemblies. MIT licence, source at https://github.com/Pathoschild/SMAPI/tree/develop/src/SMAPI.ModBuildConfig.
+- Stardew Valley and its graphics, characters and dialogue are by ConcernedApe. The screenshots in `docs/screenshots/` show the game running the mod.
