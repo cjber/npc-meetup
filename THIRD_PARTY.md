@@ -1,6 +1,6 @@
 # Third-party notices
 
-NPC Meetup has no vendored code, data or art from other projects.
+NPC Meetup has no vendored code, data or art from other projects. The icon is hand-placed pixel art drawn by `scripts/icon.py`; no game files are redistributed.
 
 ## Dependencies
 

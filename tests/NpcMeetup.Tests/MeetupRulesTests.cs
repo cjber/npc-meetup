@@ -16,8 +16,9 @@ public class MeetupRulesTests
         int day = 11,
         int time = 1500,
         int now = 900,
-        int festivalDay = -1) =>
-        MeetupRules.Evaluate(Config, npc, hearts, planned ?? new List<Meetup>(), place, today, day, time, now, d => d == festivalDay);
+        int festivalDay = -1,
+        bool npcAvailable = true) =>
+        MeetupRules.Evaluate(Config, npc, hearts, planned ?? new List<Meetup>(), place, today, day, time, now, d => d == festivalDay, npcAvailable);
 
     [Theory]
     [InlineData(1550, 20, 1610)]
@@ -182,6 +183,38 @@ public class MeetupRulesTests
         Assert.False(MeetupRules.InMeetingWindow(m, 10, 1700, 120));
         Assert.False(MeetupRules.InMeetingWindow(m, 11, 1500, 120));
     }
+
+    [Fact]
+    public void UnavailableVillagerIsTurnedDown() => Assert.Equal(AskResult.Unavailable, Ask(npcAvailable: false));
+
+    [Fact]
+    public void AvailableDaysSkipFestivalDaysAndDaysWithNoTimes()
+    {
+        MeetingPlace saloon = Config.Places.Single(p => p.Id == "saloon");
+        Assert.Equal(new[] { 0, 2, 3 }, MeetupRules.AvailableDays(Config, saloon, 10, 900, d => d == 11));
+        Assert.Equal(new[] { 1, 2, 3 }, MeetupRules.AvailableDays(Config, saloon, 10, 2100, d => false));
+    }
+
+    [Fact]
+    public void AvailableDaysRespectMaxDaysAhead()
+    {
+        var config = new ModConfig { MaxDaysAhead = 1 };
+        MeetingPlace saloon = config.Places.Single(p => p.Id == "saloon");
+        Assert.Equal(new[] { 1 }, MeetupRules.AvailableDays(config, saloon, 10, 900, d => d == 10));
+    }
+
+    [Theory]
+    [InlineData(false, true, false, false, CancelReason.PlaceMissing)]
+    [InlineData(true, false, false, false, CancelReason.NpcMissing)]
+    [InlineData(true, true, true, false, CancelReason.FestivalDay)]
+    [InlineData(true, true, false, true, CancelReason.NpcAway)]
+    [InlineData(true, true, false, false, CancelReason.None)]
+    public void CancelReasonCoversTheReasonsAMeetupCannotGoAhead(bool placeExists, bool npcExists, bool festival, bool away, CancelReason expected) =>
+        Assert.Equal(expected, MeetupRules.CancelReasonFor(placeExists, npcExists, festival, away));
+
+    [Fact]
+    public void CancelReasonPrefersAMissingPlaceOverOtherProblems() =>
+        Assert.Equal(CancelReason.PlaceMissing, MeetupRules.CancelReasonFor(false, false, true, true));
 
     private static readonly ScheduleStop Home = new(0, "Blacksmith", 3, 15);
     private static readonly List<ScheduleStop> ClintDay = new()

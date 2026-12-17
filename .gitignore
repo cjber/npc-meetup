@@ -8,5 +8,7 @@ dist/
 TestResults/
 .run/
 .mods/
+.cache/
+.sdv-data/
 .decomp/
 .decomp/

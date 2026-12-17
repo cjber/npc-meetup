@@ -17,6 +17,19 @@ public enum AskResult
     TooSoon,
     PlaceClosed,
     UnknownPlace,
+    Unavailable,
+    BadWeather,
+}
+
+/// <summary>Why a meetup could not go ahead on its day.</summary>
+public enum CancelReason
+{
+    None,
+    PlaceMissing,
+    NpcMissing,
+    FestivalDay,
+    NpcAway,
+    BadWeather,
 }
 
 /// <summary>A stop in a villager's day: from <see cref="Time"/> they head to the tile.</summary>
@@ -45,6 +58,13 @@ public static class MeetupRules
     }
 
     public static int ToMinutes(int time) => time / 100 * 60 + time % 100;
+
+    /// <summary>Whether a time is on the game's ten-minute clock between <paramref name="min"/> and <paramref name="max"/> inclusive.</summary>
+    public static bool IsValidClock(int time, int min, int max) =>
+        time >= min && time <= max && time % 100 < 60 && time % 10 == 0;
+
+    public static bool IsValidMeetingTime(int time) =>
+        IsValidClock(time, ModConfig.FirstMeetingTime, ModConfig.LastMeetingTime);
 
     /// <summary>Minutes from <paramref name="from"/> until <paramref name="to"/> (negative if earlier).</summary>
     public static int MinutesBetween(int from, int to) => ToMinutes(to) - ToMinutes(from);
@@ -82,6 +102,43 @@ public static class MeetupRules
             .OrderBy(t => t)
             .ToList();
 
+    /// <summary>Day offsets from today that have a meeting time and are not festival days.</summary>
+    public static List<int> AvailableDays(ModConfig config, MeetingPlace place, int today, int now, Func<int, bool> isFestivalDay, Func<int, bool>? isBadWeatherDay = null)
+    {
+        List<int> days = new();
+        for (int offset = 0; offset <= config.MaxDaysAhead; offset++)
+        {
+            if (isFestivalDay(today + offset))
+                continue;
+            if (BlockedByWeather(config, place, isBadWeatherDay?.Invoke(today + offset) ?? false))
+                continue;
+            if (AvailableTimes(config, place, offset, now).Count == 0)
+                continue;
+            days.Add(offset);
+        }
+        return days;
+    }
+
+    /// <summary>Whether bad weather rules out this place: only outdoor places, and only when the setting is on.</summary>
+    public static bool BlockedByWeather(ModConfig config, MeetingPlace place, bool badWeather) =>
+        config.AvoidBadWeather && place.Outdoors == true && badWeather;
+
+    /// <summary>Why a planned meetup cannot go ahead on its day.</summary>
+    public static CancelReason CancelReasonFor(bool placeExists, bool npcExists, bool festivalDay, bool npcAway, bool weatherBlocks = false)
+    {
+        if (!placeExists)
+            return CancelReason.PlaceMissing;
+        if (!npcExists)
+            return CancelReason.NpcMissing;
+        if (festivalDay)
+            return CancelReason.FestivalDay;
+        if (weatherBlocks)
+            return CancelReason.BadWeather;
+        if (npcAway)
+            return CancelReason.NpcAway;
+        return CancelReason.None;
+    }
+
     /// <summary>Decide whether a villager agrees to meet.</summary>
     public static AskResult Evaluate(
         ModConfig config,
@@ -93,14 +150,16 @@ public static class MeetupRules
         int day,
         int time,
         int now,
-        Func<int, bool> isFestivalDay)
+        Func<int, bool> isFestivalDay,
+        bool npcAvailable = true,
+        bool badWeather = false)
     {
         if (config.ExcludedNpcs.Any(n => string.Equals(n, npc, StringComparison.OrdinalIgnoreCase)))
             return AskResult.Excluded;
         if (hearts < config.MinHearts)
             return AskResult.NotEnoughHearts;
 
-        List<Meetup> upcoming = planned.Where(m => !m.Completed && m.Day >= today).ToList();
+        List<Meetup> upcoming = Upcoming(planned, today);
         if (upcoming.Any(m => string.Equals(m.Npc, npc, StringComparison.OrdinalIgnoreCase)))
             return AskResult.AlreadyPlanned;
         if (upcoming.Count >= config.MaxActiveMeetups)
@@ -117,8 +176,52 @@ public static class MeetupRules
             return AskResult.TooSoon;
         if (!IsOpen(place, time))
             return AskResult.PlaceClosed;
+        if (BlockedByWeather(config, place, badWeather))
+            return AskResult.BadWeather;
+        if (!npcAvailable)
+            return AskResult.Unavailable;
         return AskResult.Accepted;
     }
+
+    /// <summary>Check saved meetups on load: drop stale, malformed or duplicate entries and keep active ones in day order.</summary>
+    public static List<Meetup> CleanLoaded(IEnumerable<Meetup>? loaded, int today, ModConfig config)
+    {
+        if (loaded == null)
+            return new();
+
+        List<Meetup> candidates = new();
+        foreach (Meetup? item in loaded)
+        {
+            if (item == null || item.Completed || item.Day < today)
+                continue;
+            string npc = (item.Npc ?? "").Trim();
+            string placeId = (item.PlaceId ?? "").Trim();
+            if (npc.Length == 0 || placeId.Length == 0 || !IsValidMeetingTime(item.Time))
+                continue;
+            MeetingPlace? place = config.Places.FirstOrDefault(p => string.Equals(p.Id, placeId, StringComparison.OrdinalIgnoreCase));
+            if (place == null || !IsOpen(place, item.Time))
+                continue;
+            candidates.Add(new Meetup { Npc = npc, PlaceId = place.Id, Day = item.Day, Time = item.Time });
+        }
+
+        List<Meetup> cleaned = new();
+        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        foreach (Meetup meetup in candidates.OrderBy(m => m.Day).ThenBy(m => m.Time).ThenBy(m => m.Npc, StringComparer.OrdinalIgnoreCase))
+        {
+            if (seen.Add(meetup.Npc))
+                cleaned.Add(meetup);
+        }
+        return cleaned;
+    }
+
+    /// <summary>Active meetups from today onwards, in day and time order.</summary>
+    public static List<Meetup> Upcoming(IEnumerable<Meetup>? planned, int today) =>
+        (planned ?? Enumerable.Empty<Meetup>())
+            .Where(m => m != null && !m.Completed && m.Day >= today)
+            .OrderBy(m => m.Day)
+            .ThenBy(m => m.Time)
+            .ThenBy(m => m.Npc, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
     /// <summary>Whether talking to the villager now counts as meeting them: from an hour before the meeting until they stop waiting.</summary>
     public static bool InMeetingWindow(Meetup meetup, int today, int now, int waitMinutes) =>

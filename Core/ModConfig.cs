@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace NpcMeetup;
 
@@ -25,10 +27,26 @@ public sealed class MeetingPlace
 
     /// <summary>Meetings must start before this time.</summary>
     public int OpenTo { get; set; } = 2400;
+
+    /// <summary>Whether the spot is outside, so rain, storms and snow can cancel a meetup there.</summary>
+    public bool? Outdoors { get; set; }
 }
 
 public sealed class ModConfig
 {
+    public const int MinWaitMinutes = 10;
+    public const int MaxWaitMinutes = 600;
+    public const int MaxHeartsLimit = 10;
+    public const int MinActiveMeetups = 1;
+    public const int MaxActiveMeetupsLimit = 20;
+    public const int MaxDaysAheadLimit = 28;
+    public const int MaxLeadMinutesLimit = 1080;
+    public const int MaxFriendshipChange = 1000;
+    public const int FirstMeetingTime = 600;
+    public const int LastMeetingTime = 2350;
+    public const int FirstOpenTime = 600;
+    public const int LastOpenTime = 2600;
+
     public bool Enabled { get; set; } = true;
 
     /// <summary>Key to press while facing a villager to ask for a meetup.</summary>
@@ -55,21 +73,154 @@ public sealed class ModConfig
     /// <summary>Friendship points lost when you never show up.</summary>
     public int MissedPenalty { get; set; } = 50;
 
+    /// <summary>Rain, storms and snow turn down or cancel meetups at outdoor places.</summary>
+    public bool AvoidBadWeather { get; set; } = true;
+
     /// <summary>Meeting times offered in the menu (24h game time).</summary>
-    public List<int> TimeOptions { get; set; } = new() { 900, 1200, 1500, 1800, 2000 };
+    public List<int> TimeOptions { get; set; } = DefaultTimeOptions();
 
     /// <summary>Villagers who never leave their home area and so cannot be asked.</summary>
-    public List<string> ExcludedNpcs { get; set; } = new() { "Krobus", "Dwarf", "Sandy", "Leo" };
+    public List<string> ExcludedNpcs { get; set; } = DefaultExcludedNpcs();
 
     public List<MeetingPlace> Places { get; set; } = DefaultPlaces();
+
+    /// <summary>Put invalid or out-of-range values back into working shape. Returns true if anything changed.</summary>
+    public bool Sanitize()
+    {
+        bool changed = false;
+
+        string askKey = (this.AskKey ?? "").Trim();
+        if (askKey.Length == 0)
+            askKey = "N";
+        if (!string.Equals(askKey, this.AskKey, StringComparison.Ordinal))
+        {
+            this.AskKey = askKey;
+            changed = true;
+        }
+
+        this.MinHearts = Clamp(this.MinHearts, 0, MaxHeartsLimit, ref changed);
+        this.MaxActiveMeetups = Clamp(this.MaxActiveMeetups, MinActiveMeetups, MaxActiveMeetupsLimit, ref changed);
+        this.MaxDaysAhead = Clamp(this.MaxDaysAhead, 0, MaxDaysAheadLimit, ref changed);
+        this.MinLeadMinutes = Clamp(this.MinLeadMinutes, 0, MaxLeadMinutesLimit, ref changed);
+        this.WaitMinutes = Clamp(this.WaitMinutes, MinWaitMinutes, MaxWaitMinutes, ref changed);
+        this.FriendshipReward = Clamp(this.FriendshipReward, 0, MaxFriendshipChange, ref changed);
+        this.MissedPenalty = Clamp(this.MissedPenalty, 0, MaxFriendshipChange, ref changed);
+
+        List<int> times = (this.TimeOptions ?? new())
+            .Where(MeetupRules.IsValidMeetingTime)
+            .Distinct()
+            .OrderBy(t => t)
+            .ToList();
+        if (times.Count == 0)
+            times = DefaultTimeOptions();
+        if (this.TimeOptions == null || !times.SequenceEqual(this.TimeOptions))
+        {
+            this.TimeOptions = times;
+            changed = true;
+        }
+
+        if (this.ExcludedNpcs == null)
+        {
+            this.ExcludedNpcs = DefaultExcludedNpcs();
+            changed = true;
+        }
+        else
+        {
+            List<string> excluded = this.ExcludedNpcs
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Select(n => n.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (!excluded.SequenceEqual(this.ExcludedNpcs, StringComparer.Ordinal))
+            {
+                this.ExcludedNpcs = excluded;
+                changed = true;
+            }
+        }
+
+        List<MeetingPlace> places = new();
+        HashSet<string> ids = new(StringComparer.OrdinalIgnoreCase);
+        foreach (MeetingPlace? place in this.Places ?? new())
+        {
+            if (place == null)
+            {
+                changed = true;
+                continue;
+            }
+            string id = (place.Id ?? "").Trim();
+            string location = (place.Location ?? "").Trim();
+            string name = string.IsNullOrWhiteSpace(place.Name) ? id : place.Name.Trim();
+            if (id.Length == 0
+                || location.Length == 0
+                || id.Equals("cancel", StringComparison.OrdinalIgnoreCase)
+                || !ids.Add(id)
+                || place.X < 0
+                || place.Y < 0)
+            {
+                changed = true;
+                continue;
+            }
+            if (!string.Equals(place.Id, id, StringComparison.Ordinal)
+                || !string.Equals(place.Name, name, StringComparison.Ordinal)
+                || !string.Equals(place.Location, location, StringComparison.Ordinal))
+            {
+                place.Id = id;
+                place.Name = name;
+                place.Location = location;
+                changed = true;
+            }
+            place.Facing = Clamp(place.Facing, 0, 3, ref changed);
+            if (place.Outdoors == null)
+            {
+                // Configs written before the weather setting have no value: default places keep their outdoor flag.
+                place.Outdoors = DefaultPlaces().Any(d => d.Id == id && d.Outdoors == true);
+            }
+            bool openHours = MeetupRules.IsValidClock(place.OpenFrom, FirstOpenTime, LastOpenTime)
+                && MeetupRules.IsValidClock(place.OpenTo, FirstOpenTime, LastOpenTime)
+                && MeetupRules.MinutesBetween(place.OpenFrom, place.OpenTo) > 0;
+            if (!openHours)
+            {
+                place.OpenFrom = FirstOpenTime;
+                place.OpenTo = 2400;
+                changed = true;
+            }
+            places.Add(place);
+        }
+        if (places.Count == 0)
+        {
+            places = DefaultPlaces();
+            changed = true;
+        }
+        if (this.Places == null
+            || this.Places.Count != places.Count
+            || places.Where((place, index) => !ReferenceEquals(place, this.Places[index])).Any())
+        {
+            this.Places = places;
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static int Clamp(int value, int min, int max, ref bool changed)
+    {
+        int clamped = Math.Clamp(value, min, max);
+        if (clamped != value)
+            changed = true;
+        return clamped;
+    }
+
+    public static List<int> DefaultTimeOptions() => new() { 900, 1200, 1500, 1800, 2000 };
+
+    public static List<string> DefaultExcludedNpcs() => new() { "Krobus", "Dwarf", "Sandy", "Leo" };
 
     public static List<MeetingPlace> DefaultPlaces() => new()
     {
         new() { Id = "saloon", Name = "the Stardrop Saloon", Location = "Saloon", X = 15, Y = 21, Facing = 2, OpenFrom = 1200, OpenTo = 2400 },
-        new() { Id = "square", Name = "the town square", Location = "Town", X = 41, Y = 72, Facing = 2 },
-        new() { Id = "beach", Name = "the beach", Location = "Beach", X = 30, Y = 20, Facing = 2 },
-        new() { Id = "lake", Name = "the mountain lake", Location = "Mountain", X = 47, Y = 26, Facing = 2 },
-        new() { Id = "forest", Name = "Cindersap Forest", Location = "Forest", X = 70, Y = 50, Facing = 2 },
+        new() { Id = "square", Name = "the town square", Location = "Town", X = 28, Y = 67, Facing = 2, Outdoors = true },
+        new() { Id = "beach", Name = "the beach", Location = "Beach", X = 30, Y = 20, Facing = 2, Outdoors = true },
+        new() { Id = "lake", Name = "the mountain lake", Location = "Mountain", X = 47, Y = 26, Facing = 2, Outdoors = true },
+        new() { Id = "forest", Name = "Cindersap Forest", Location = "Forest", X = 70, Y = 50, Facing = 2, Outdoors = true },
         new() { Id = "museum", Name = "the museum", Location = "ArchaeologyHouse", X = 20, Y = 11, Facing = 2, OpenFrom = 800, OpenTo = 1800 },
     };
 }

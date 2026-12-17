@@ -1,0 +1,10 @@
+{
+  "Name": "NPC Meetup Capture",
+  "Author": "cjber",
+  "Version": "1.0.0",
+  "Description": "Test-only harness for NPC Meetup screenshots.",
+  "UniqueID": "cjber.NpcMeetup.Capture",
+  "EntryDll": "NpcMeetupCapture.dll",
+  "MinimumApiVersion": "4.5.2",
+  "UpdateKeys": []
+}

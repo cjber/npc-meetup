@@ -3,17 +3,11 @@
 [![CI](https://github.com/cjber/npc-meetup/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/npc-meetup/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/npc-meetup/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/npc-meetup/actions/workflows/release.yml)
 
-Ask a villager in Stardew Valley to meet you at a place, day and time you choose. They walk there, wait for you, and have something to say when you arrive.
+Stand next to a villager in Stardew Valley and press **N** to ask them to meet you at a place, day and time you choose. They walk there on the day and wait for you.
 
 ![Clint waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon.png)
 
-*Clint at the Stardrop Saloon after you arrive for a planned meetup.*
-
-## Compatibility
-
-- Stardew Valley 1.6.15
-- SMAPI 4.5.2 or later
-- Single-player and multiplayer. In multiplayer the host plans meetups; farmhands who try to ask see a note that only the host can.
+*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
 
 ## Install
 
@@ -27,17 +21,19 @@ Ask a villager in Stardew Valley to meet you at a place, day and time you choose
 2. Pick a place, then a day, then a time.
 3. On the day, go to the spot at the meeting time and talk to them.
 
+Press **N** with nobody beside you to see your planned meetups and cancel one.
+
 ![Choosing where to meet Clint](docs/screenshots/ask-menu.png)
 
-*Choosing a meeting place.*
+*The place menu after asking Clint for a meetup, with six meeting places and Never mind.*
 
 ![Clint agrees to meet](docs/screenshots/accepted.png)
 
-*Clint confirming the day, place and time.*
+*Clint agrees to be at the Stardrop Saloon today at 12:00 pm.*
 
-![Morning reminder and missed meetup note](docs/screenshots/morning-reminder.png)
+![The planned meetups menu](docs/screenshots/plans-menu.png)
 
-*The morning reminder, beside a note from a meetup you missed.*
+*Pressing N with nobody beside you lists Clint at the saloon and Abigail at the town square, and picking one offers to cancel it.*
 
 ## Features
 
@@ -47,19 +43,23 @@ The Stardrop Saloon is open from noon to midnight and the museum from 8am to 6pm
 
 ### Days
 
-You can pick today, if the meeting is at least an hour away, or any day up to three days ahead. Villagers turn down festival days.
+You can pick today, if the meeting is at least an hour away, or any day up to three days ahead. Festival days are left out of the day menu, and so are rainy, stormy or snowy days for the outdoor places (the weather is only known for today and tomorrow). If a planned meetup cannot go ahead on its day, a note says why: the place was removed, the villager is missing or away, it is a festival day, or the weather turned.
 
 ### On the day
 
-You get a reminder in the morning. The villager's schedule is rewritten so they leave in time to walk to the spot, wait there for two hours, then go back to where their normal day would have them. If something blocks the route, they are moved to the spot at the meeting time.
+You get a reminder in the morning. The villager's schedule is rewritten so they leave in time to walk to the spot, wait there for two hours, then go back to where their normal day would have them. If something blocks the route, they are moved to the spot at the meeting time. When they reach the spot and you are somewhere else, a note tells you they are waiting.
+
+![Morning reminder and missed meetup note](docs/screenshots/morning-reminder.png)
+
+*A missed meetup note from Emily at the beach above a reminder to meet Abigail at the town square at 3:00 pm, shown in Cindersap Forest at 9:10 am.*
 
 ### Meeting
 
 Talk to them at the spot for +80 friendship. Arriving after the start time still counts while they wait.
 
-![Meeting Clint in town](docs/screenshots/town-square.png)
+![Abigail waiting at the town square](docs/screenshots/meetup-town-square.png)
 
-*Meeting Clint in town at 3:10pm.*
+*Abigail waiting at the town square meeting spot at 3:00 pm, with the player beside her and the waiting note at the bottom left.*
 
 ### Missing it
 
@@ -67,46 +67,57 @@ If you never come, they lose 50 friendship and a note says they waited.
 
 ### Refusals
 
-Villagers decline with a reason: too few hearts, plans already made with you, three meetups already planned, a day too far ahead, a time too soon, a closed place, a festival day, or a villager who cannot leave their home area. Krobus, Dwarf, Sandy and Leo are excluded by default.
+Villagers decline with a reason: too few hearts, plans already made with you, three meetups already planned, a day too far ahead, a time too soon, a closed place, a festival day, bad weather at an outdoor place, a villager who is away today, or a villager who cannot leave their home area. Krobus, Dwarf, Sandy and Leo are excluded by default.
 
 ### Console commands
 
-| Command | What it does |
-| --- | --- |
-| `meetup_list` | List planned meetups. |
-| `meetup_ask <npc> <place id> <days ahead> <time>` | Plan a meetup without the menu, for example `meetup_ask Clint saloon 1 1500`. |
-| `meetup_cancel <npc>` | Cancel a planned meetup. |
+- `meetup_list`: list planned meetups.
+- `meetup_ask <npc> <place id> <days ahead> <time>`: plan a meetup without the menu, for example `meetup_ask Clint saloon 1 1500`.
+- `meetup_cancel <npc>`: cancel a planned meetup. Cancelling today's meetup puts the villager's schedule back to normal.
 
 Place ids are `saloon`, `square`, `beach`, `lake`, `forest` and `museum`.
 
-### Config
+## Config
 
-`config.json` is created in the mod folder on first launch.
+`config.json` is created in the mod folder on first launch. With Generic Mod Config Menu installed, the main settings also appear in its menu and changes apply straight away.
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `Enabled` | `true` | Turn the mod on or off. |
-| `AskKey` | `N` | Key to press next to a villager. |
-| `MinHearts` | `2` | Hearts needed before a villager agrees. |
-| `MaxActiveMeetups` | `3` | Most meetups planned at once. |
-| `MaxDaysAhead` | `3` | How far ahead you can plan (0 is today only). |
-| `MinLeadMinutes` | `60` | A same-day meetup must be at least this far off. |
-| `WaitMinutes` | `120` | How long the villager waits. |
-| `FriendshipReward` | `80` | Friendship for showing up. |
-| `MissedPenalty` | `50` | Friendship lost for not showing up. |
-| `TimeOptions` | `900, 1200, 1500, 1800, 2000` | Times offered in the menu. |
-| `ExcludedNpcs` | `Krobus, Dwarf, Sandy, Leo` | Villagers who cannot be asked. |
-| `Places` | Six places above | Each has `Id`, `Name`, `Location`, `X`, `Y`, `Facing`, `OpenFrom`, `OpenTo`. |
+![The NPC Meetup page in Generic Mod Config Menu](docs/screenshots/gmcm-settings.png)
+
+*The NPC Meetup page in Generic Mod Config Menu with the default settings: Enabled on, Ask key N, Avoid bad weather on, Hearts needed 2, Most meetups at once 3, Days ahead 3, Same-day notice 60 minutes, Wait time 120 minutes and Friendship reward 80. The Missed meetup penalty (50) is further down the list.*
+
+- `Enabled` (true): turn the mod on or off.
+- `AskKey` (`N`): the key to press.
+- `AvoidBadWeather` (true): rain, storms and snow turn down or cancel meetups at outdoor places.
+- `MinHearts` (2): hearts needed before a villager agrees.
+- `MaxActiveMeetups` (3): most meetups planned at once.
+- `MaxDaysAhead` (3): how far ahead you can plan, with 0 meaning today only.
+- `MinLeadMinutes` (60): a same-day meetup must be at least this far off.
+- `WaitMinutes` (120): how long the villager waits.
+- `FriendshipReward` (80) and `MissedPenalty` (50): friendship gained for showing up and lost for not.
+- `TimeOptions` (900, 1200, 1500, 1800, 2000): the times in the menu.
+- `ExcludedNpcs` (Krobus, Dwarf, Sandy, Leo): villagers who cannot be asked.
+- `Places`: each has `Id`, `Name`, `Location`, `X`, `Y`, `Facing`, `OpenFrom`, `OpenTo` and `Outdoors`. Set `Outdoors` to true for a spot outside so bad weather applies to it.
+
+`TimeOptions`, `ExcludedNpcs` and `Places` are edited in `config.json`. Invalid or out-of-range values are corrected when the mod loads, and a bad `AskKey` falls back to `N`. The working ranges are 0 to 10 for `MinHearts`, 1 to 20 for `MaxActiveMeetups`, 0 to 28 for `MaxDaysAhead`, 0 to 1080 for `MinLeadMinutes`, 10 to 600 for `WaitMinutes`, and 0 to 1000 for `FriendshipReward` and `MissedPenalty`. Times must be on the game's ten-minute clock. Removing a place from `Places` also clears saved meetups planned for it when the save loads.
+
+## Compatibility
+
+- Stardew Valley 1.6.15 and SMAPI 4.5.2 or later.
+- Single-player and multiplayer. In multiplayer the host plans and cancels meetups and earns the friendship. Farmhands see the planned meetups from the menu and `meetup_list` and get the same reminder, waiting, missed and cancelled notes; asking or cancelling as a farmhand explains that only the host can.
+- Generic Mod Config Menu is optional.
+- It rewrites a villager's schedule for the day of a meetup, so other mods that replace schedules wholesale on the same day can override the walk. The villager is then moved to the spot at the meeting time.
 
 ## Development
 
-The meetup rules (scheduling, travel time, opening hours, refusals) live in `Core/` and are covered by xunit tests that run without a game install:
+The meetup rules (scheduling, travel time, opening hours, refusals, weather) live in `Core/` and are covered by xunit tests that run without a game install:
 
 ```sh
 SKIP_MOD_BUILD=1 scripts/gate.sh
 ```
 
 With Stardew Valley installed, `scripts/gate.sh` also builds the mod and packages `dist/npc-meetup.zip`. Building needs the .NET 6 SDK; the tests need .NET 8. The build finds the Steam install automatically, or reads `GamePath` from `stardewvalley.targets`.
+
+`scripts/capture.sh` runs the game on its own display from the fixture save, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
 
 ## Contributing
 
@@ -116,4 +127,5 @@ See [CONTRIBUTING](https://github.com/cjber/.github/blob/main/CONTRIBUTING.md) a
 
 - [Changelog](CHANGELOG.md)
 - [Store description](docs/store.md)
+- [Third-party credits](THIRD_PARTY.md)
 - [License](LICENSE)
