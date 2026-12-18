@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [ -z "${NM_CAPTURE_XVFB:-}" ]; then
-  exec xvfb-run -a -s "-screen 0 ${NM_CAPTURE_SCREEN:-1600x900x24}" env NM_CAPTURE_XVFB=1 "$0" "$@"
+  exec xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 ${NM_CAPTURE_SCREEN:-1600x900x24}" env NM_CAPTURE_XVFB=1 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null "$0" "$@"
 fi
 
 GAME_PATH="${GAME_PATH:-$HOME/.local/share/Steam/steamapps/common/Stardew Valley}"
@@ -26,7 +26,7 @@ GMCM="$CACHE/gmcm/GenericModConfigMenu"
 SHOTS="$CACHE/capture-shots"
 LOG="$CACHE/capture.log"
 FIFO="$CACHE/capture-stdin"
-SAVE_SLOT="CaptureFarm_424242"
+SHOT_NAMES="meetup-saloon-evening meetup-town-square ask-menu accepted plans-menu morning-reminder meetup-saloon refused gmcm-settings"
 
 if [ -d "$GAME_PATH/Mods/GenericModConfigMenu" ] && [ -f "$GAME_PATH/Mods/GenericModConfigMenu/GenericModConfigMenu.dll" ]; then
   rm -rf "$GMCM"
@@ -55,19 +55,17 @@ fi
 
 rm -rf "$MODS" "$DATA" "$SHOTS"
 mkdir -p "$MODS/NpcMeetup" "$MODS/NpcMeetupCapture" "$MODS/GenericModConfigMenu" \
-  "$DATA/StardewValley/Saves" "$SHOTS"
+  "$DATA/StardewValley" "$SHOTS"
 cp NpcMeetup/bin/Release/net6.0/NpcMeetup.dll NpcMeetup/manifest.json "$MODS/NpcMeetup/"
 cp -a NpcMeetup/i18n "$MODS/NpcMeetup/"
 cp tests/capture/NpcMeetup.Capture/bin/Release/net6.0/NpcMeetupCapture.dll \
   tests/capture/NpcMeetup.Capture/manifest.json "$MODS/NpcMeetupCapture/"
 cp -a "$GMCM/." "$MODS/GenericModConfigMenu/"
-cp -a "tests/fixtures/save/$SAVE_SLOT" "$DATA/StardewValley/Saves/"
 
 rm -f "$LOG" "$FIFO"
 mkfifo "$FIFO"
 
 export XDG_CONFIG_HOME="$DATA"
-export NM_CAPTURE_SAVE="$SAVE_SLOT"
 export NM_CAPTURE_OUT="$SHOTS"
 
 setsid "$GAME_PATH/StardewModdingAPI" --mods-path "$MODS" < "$FIFO" > "$LOG" 2>&1 &
@@ -103,7 +101,7 @@ if [ -z "$win" ]; then
 fi
 xdotool windowfocus "$win" 2>/dev/null || true
 sleep 2
-xdotool mousemove 1580 890 2>/dev/null || true
+xdotool mousemove 400 2 2>/dev/null || true
 sleep 1
 
 for _ in $(seq 1 240); do
@@ -123,7 +121,7 @@ if ! grep -q "capture complete" "$LOG"; then
   tail -60 "$LOG" >&2
   exit 1
 fi
-for shot in ask-menu accepted plans-menu morning-reminder meetup-saloon meetup-town-square gmcm-settings; do
+for shot in $SHOT_NAMES; do
   if [ ! -f "$SHOTS/$shot.png" ]; then
     echo "capture: missing $shot.png" >&2
     exit 1
@@ -131,6 +129,7 @@ for shot in ask-menu accepted plans-menu morning-reminder meetup-saloon meetup-t
 done
 
 mkdir -p docs/screenshots
-cp "$SHOTS/ask-menu.png" "$SHOTS/accepted.png" "$SHOTS/plans-menu.png" "$SHOTS/morning-reminder.png" \
-  "$SHOTS/meetup-saloon.png" "$SHOTS/meetup-town-square.png" "$SHOTS/gmcm-settings.png" docs/screenshots/
+for shot in $SHOT_NAMES; do
+  cp "$SHOTS/$shot.png" docs/screenshots/
+done
 echo "Captured docs/screenshots"

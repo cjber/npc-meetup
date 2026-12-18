@@ -4,9 +4,13 @@ Stand next to a villager in Stardew Valley and press N to ask them to meet you a
 
 Works with Stardew Valley 1.6.15 on SMAPI 4.5.2 or later.
 
-![Clint at the Stardrop Saloon](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/meetup-saloon.png)
+![Abigail waiting at the Stardrop Saloon](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/meetup-saloon-evening.png)
 
-*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
+*Ask a villager to meet you, and they will be there.*
+
+![Abigail waiting at the town square](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/meetup-town-square.png)
+
+*Abigail waiting at the town square meeting spot at 3:00 pm, with the player beside her and the waiting note at the bottom left.*
 
 ## How it works
 
@@ -17,7 +21,7 @@ Works with Stardew Valley 1.6.15 on SMAPI 4.5.2 or later.
 
 Press **N** with nobody beside you to see your planned meetups and cancel one.
 
-![Choosing a meeting place](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/ask-menu.png)
+![Choosing where to meet Clint](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/ask-menu.png)
 
 *The place menu after asking Clint for a meetup, with six meeting places and Never mind.*
 
@@ -29,13 +33,13 @@ Press **N** with nobody beside you to see your planned meetups and cancel one.
 
 *Pressing N with nobody beside you lists Clint at the saloon and Abigail at the town square, and picking one offers to cancel it.*
 
-![Morning reminder and missed meetup note](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/morning-reminder.png)
+![Morning reminders for planned meetups](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/morning-reminder.png)
 
-*A missed meetup note from Emily at the beach above a reminder to meet Abigail at the town square at 3:00 pm, shown in Cindersap Forest at 9:10 am.*
+*Two reminders shown as the day starts in the farmhouse: Clint at the Stardrop Saloon at 12:00 pm and Abigail at the town square at 3:00 pm.*
 
-![Abigail waiting at the town square](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/meetup-town-square.png)
+![Clint waiting at the Stardrop Saloon](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/meetup-saloon.png)
 
-*Abigail waiting at the town square meeting spot at 3:00 pm, with the player beside her and the waiting note at the bottom left.*
+*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
 
 ## Places, days and weather
 
@@ -44,6 +48,10 @@ The meeting places are the Stardrop Saloon (noon to midnight), the town square, 
 You can pick today, if the meeting is at least an hour away, or any day up to three days ahead. Festival days are left out of the day menu, and so are rainy, stormy or snowy days for the outdoor places, as far as the forecast is known. A meetup that cannot go ahead on its day is cancelled with a note saying why. When the villager reaches the spot and you are elsewhere, a note says they are waiting.
 
 Villagers turn down requests with a reason when needed: too few hearts, plans already made with you, three meetups already planned, a day too far ahead, a time too soon, a closed place, bad weather at an outdoor place, a villager who is away today, or a villager who cannot leave their home area. Krobus, Dwarf, Sandy and Leo are excluded by default.
+
+![Sam turns down the request](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/refused.png)
+
+*Sam, a villager the player has not met properly, declines with "I don't think we know each other well enough for that yet."*
 
 ## Install
 

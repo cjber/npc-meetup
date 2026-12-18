@@ -1,6 +1,58 @@
 {
   "name": "NPC Meetup",
   "summary": "Ask a villager to meet you at a place, day and time you choose. They walk there and wait for you.",
-  "categories": ["Gameplay", "NPCs"],
-  "gameVersions": ["1.6"]
+  "categories": [
+    "Gameplay",
+    "NPCs"
+  ],
+  "gameVersions": [
+    "1.6"
+  ],
+  "gallery": [
+    {
+      "file": "docs/screenshots/meetup-saloon-evening.png",
+      "title": "Ask a villager to meet you, and they will be there",
+      "description": "Abigail waiting at the Stardrop Saloon with the player beside her, the saloon's regulars around them and the waiting note at the bottom left."
+    },
+    {
+      "file": "docs/screenshots/meetup-town-square.png",
+      "title": "Abigail waiting at the town square",
+      "description": "Abigail waiting at the town square meeting spot at 3:00 pm, with the player beside her and the waiting note at the bottom left."
+    },
+    {
+      "file": "docs/screenshots/ask-menu.png",
+      "title": "Choosing where to meet Clint",
+      "description": "The place menu after asking Clint for a meetup, with six meeting places and Never mind."
+    },
+    {
+      "file": "docs/screenshots/accepted.png",
+      "title": "Clint agrees to meet",
+      "description": "Clint agrees to be at the Stardrop Saloon today at 12:00 pm."
+    },
+    {
+      "file": "docs/screenshots/plans-menu.png",
+      "title": "The planned meetups menu",
+      "description": "Pressing N with nobody beside you lists Clint at the saloon and Abigail at the town square, and picking one offers to cancel it."
+    },
+    {
+      "file": "docs/screenshots/morning-reminder.png",
+      "title": "Morning reminders for planned meetups",
+      "description": "Two reminders shown as the day starts in the farmhouse: Clint at the Stardrop Saloon at 12:00 pm and Abigail at the town square at 3:00 pm."
+    },
+    {
+      "file": "docs/screenshots/meetup-saloon.png",
+      "title": "Clint waiting at the Stardrop Saloon",
+      "description": "Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup."
+    },
+    {
+      "file": "docs/screenshots/refused.png",
+      "title": "Sam turns down the request",
+      "description": "Sam, a villager the player has not met properly, declines with \"I don't think we know each other well enough for that yet.\""
+    },
+    {
+      "file": "docs/screenshots/gmcm-settings.png",
+      "title": "The NPC Meetup page in Generic Mod Config Menu",
+      "description": "The NPC Meetup page in Generic Mod Config Menu with the default settings."
+    }
+  ]
 }

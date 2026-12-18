@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Turning `Enabled` off in `config.json` now stops all meetup reminders, schedules and penalties, not only asks.
+- New icon: a single pixel-art calendar with one day marked.
 
 ### Fixed
 

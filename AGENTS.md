@@ -6,7 +6,7 @@ SMAPI mod for Stardew Valley 1.6.15 (SMAPI 4.5.2, C#, .NET 6) that lets the play
 
 - Setup: `dotnet restore tests/NpcMeetup.Tests`
 - Gate (tests, build mod, package `dist/npc-meetup.zip`, needs a local Stardew Valley install): `scripts/gate.sh`
-- Capture (runs the game headless from the fixture save, remakes `docs/screenshots` and runs the in-game checks): `scripts/capture.sh`. Icon: `python3 scripts/icon.py`
+- Capture (runs the game headless in a fresh new game the capture helper creates (no save files), remakes `docs/screenshots` and runs the in-game checks): `scripts/capture.sh`. Icon: `python3 scripts/icon.py`
 - Tests only (no game install needed): `SKIP_MOD_BUILD=1 scripts/gate.sh`
 - Release: push a signed `vX.Y.Z` tag on `main` whose version matches `NpcMeetup/manifest.json` and `NpcMeetup/NpcMeetup.csproj`; `release.yml` publishes the GitHub release from `CHANGELOG.md`, then attach `dist/npc-meetup.zip` built by the gate with `gh release upload`.
 

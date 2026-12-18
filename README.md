@@ -5,9 +5,13 @@
 
 Stand next to a villager in Stardew Valley and press **N** to ask them to meet you at a place, day and time you choose. They walk there on the day and wait for you.
 
-![Clint waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon.png)
+![Abigail waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon-evening.png)
 
-*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
+*Ask a villager to meet you, and they will be there.*
+
+![Abigail waiting at the town square](docs/screenshots/meetup-town-square.png)
+
+*Abigail waiting at the town square meeting spot at 3:00 pm, with the player beside her and the waiting note at the bottom left.*
 
 ## Install
 
@@ -49,17 +53,17 @@ You can pick today, if the meeting is at least an hour away, or any day up to th
 
 You get a reminder in the morning. The villager's schedule is rewritten so they leave in time to walk to the spot, wait there for two hours, then go back to where their normal day would have them. If something blocks the route, they are moved to the spot at the meeting time. When they reach the spot and you are somewhere else, a note tells you they are waiting.
 
-![Morning reminder and missed meetup note](docs/screenshots/morning-reminder.png)
+![Morning reminders for planned meetups](docs/screenshots/morning-reminder.png)
 
-*A missed meetup note from Emily at the beach above a reminder to meet Abigail at the town square at 3:00 pm, shown in Cindersap Forest at 9:10 am.*
+*Two reminders shown as the day starts in the farmhouse: Clint at the Stardrop Saloon at 12:00 pm and Abigail at the town square at 3:00 pm.*
 
 ### Meeting
 
 Talk to them at the spot for +80 friendship. Arriving after the start time still counts while they wait.
 
-![Abigail waiting at the town square](docs/screenshots/meetup-town-square.png)
+![Clint waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon.png)
 
-*Abigail waiting at the town square meeting spot at 3:00 pm, with the player beside her and the waiting note at the bottom left.*
+*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
 
 ### Missing it
 
@@ -68,6 +72,10 @@ If you never come, they lose 50 friendship and a note says they waited.
 ### Refusals
 
 Villagers decline with a reason: too few hearts, plans already made with you, three meetups already planned, a day too far ahead, a time too soon, a closed place, a festival day, bad weather at an outdoor place, a villager who is away today, or a villager who cannot leave their home area. Krobus, Dwarf, Sandy and Leo are excluded by default.
+
+![Sam turns down the request](docs/screenshots/refused.png)
+
+*Sam, a villager the player has not met properly, declines with "I don't think we know each other well enough for that yet."*
 
 ### Console commands
 
@@ -117,7 +125,7 @@ SKIP_MOD_BUILD=1 scripts/gate.sh
 
 With Stardew Valley installed, `scripts/gate.sh` also builds the mod and packages `dist/npc-meetup.zip`. Building needs the .NET 6 SDK; the tests need .NET 8. The build finds the Steam install automatically, or reads `GamePath` from `stardewvalley.targets`.
 
-`scripts/capture.sh` runs the game on its own display from the fixture save, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
+`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
 
 ## Contributing
 

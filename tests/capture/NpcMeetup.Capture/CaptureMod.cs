@@ -13,59 +13,110 @@ using StardewValley.Menus;
 
 namespace NpcMeetup.Capture;
 
-/// <summary>Test-only SMAPI mod that loads a fixed save, drives the meetup scenes and saves real frames on Xvfb.</summary>
+/// <summary>Test-only SMAPI mod that starts a fresh new game, drives the meetup scenes and saves real frames on Xvfb.</summary>
 public sealed class CaptureMod : Mod
 {
-    private readonly string? saveSlot = Environment.GetEnvironmentVariable("NM_CAPTURE_SAVE");
     private readonly string? outputDir = Environment.GetEnvironmentVariable("NM_CAPTURE_OUT");
 
     private DateTime titleSeenAt;
-    private bool loadRequested;
-    private bool saveLoaded;
+    private bool worldRequested;
+    private bool worldReady;
     private int step;
     private DateTime stepAt;
     private object? modEntry;
-    private bool raiseAcceptedView;
+    private int? aimY;
+
+    private int viewShift;
+    private int viewShiftX;
+    private bool clampToMap;
 
     public override void Entry(IModHelper helper)
     {
-        helper.Events.GameLoop.SaveLoaded += (_, _) =>
-        {
-            this.saveLoaded = true;
-            this.step = 0;
-            this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(5);
-            this.modEntry = this.FindModEntry();
-            this.Monitor.Log($"save loaded; mod={this.modEntry?.GetType().FullName ?? "missing"} location={Game1.currentLocation?.NameOrUniqueName} tile={Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} time={Game1.timeOfDay}", LogLevel.Info);
-        };
         helper.Events.GameLoop.UpdateTicked += (_, _) => this.OnUpdateTicked();
-        helper.Events.Display.Rendering += (_, _) =>
-        {
-            if (this.raiseAcceptedView)
-                Game1.viewport.Y += 56;
-        };
+        helper.Events.Display.Rendering += (_, _) => this.PrepareFrame();
         helper.Events.Display.Rendered += (_, _) =>
         {
-            if (this.raiseAcceptedView)
-                Game1.viewport.Y -= 56;
+            Game1.viewport.Y -= this.viewShift;
+            Game1.viewport.X -= this.viewShiftX;
+            this.viewShift = 0;
+            this.viewShiftX = 0;
         };
+    }
+
+    /// <summary>Hides the pointer, the quest ping and any hover, and slides the camera so the player stands at the aimed screen height, above the dialogue or menu that covers the lower screen.</summary>
+    private void PrepareFrame()
+    {
+        Game1.mouseCursorTransparency = 0f;
+        Game1.setMousePositionRaw(400, 2);
+        if (Game1.dayTimeMoneyBox is not null)
+            Game1.dayTimeMoneyBox.questPingTimer = 0;
+        if (this.aimY is int aim && Game1.player is not null)
+        {
+            this.viewShift = (int)(Game1.player.Position.Y - Game1.viewport.Y - aim / Game1.options.baseZoomLevel);
+            Game1.viewport.Y += this.viewShift;
+        }
+        if (this.clampToMap && Game1.currentLocation?.map is { } map)
+        {
+            // The game leaves the camera past the edge of a small room; keep the frame inside the map so no black shows.
+            // The farmhouse's right wall ends at 730 px, short of the 768 px map; the strip beyond it is black.
+            int x = Math.Clamp(Game1.viewport.X, 0, Math.Max(0, Math.Min(map.DisplayWidth, 730) - Game1.viewport.Width));
+            int y = Math.Clamp(Game1.viewport.Y, 0, Math.Max(0, map.DisplayHeight - Game1.viewport.Height));
+            this.viewShiftX = x - Game1.viewport.X;
+            this.viewShift += y - Game1.viewport.Y;
+            Game1.viewport.X = x;
+            Game1.viewport.Y = y;
+        }
+    }
+
+    private void OnWorldReady()
+    {
+        this.step = 0;
+        this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        this.modEntry = this.FindModEntry();
+        this.Monitor.Log($"world ready; mod={this.modEntry?.GetType().FullName ?? "missing"} location={Game1.currentLocation?.NameOrUniqueName} tile={Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} time={Game1.timeOfDay} day={Game1.dayOfMonth} {Game1.season}", LogLevel.Info);
+    }
+
+    private Options? titleOptions;
+
+    /// <summary>Starts a fresh single-player game with an invented farmer, the way the title menu does after character creation, and never writes a save.</summary>
+    private void CreateWorld(TitleMenu title)
+    {
+        this.Monitor.Log("creating a new world", LogLevel.Info);
+        this.titleOptions = Game1.options;
+        Game1.player.Name = Game1.player.displayName = "Ada";
+        Game1.player.farmName.Value = "Juniper";
+        Game1.player.favoriteThing.Value = "Tea";
+        Game1.player.isCustomized.Value = true;
+        // The game shows its new-player button hints once per player, tracked by these mail flags.
+        Game1.player.mailReceived.Add("button_tut_1");
+        Game1.player.mailReceived.Add("button_tut_2");
+        Game1.whichFarm = 0;
+        Game1.startingGameSeed = 424242UL;
+        title.createdNewCharacter(skipIntro: true);
+        Game1.saveOnNewDay = false;
     }
 
     private void OnUpdateTicked()
     {
-        if (!this.loadRequested && this.saveSlot is not null && Game1.activeClickableMenu is TitleMenu)
+        if (!this.worldRequested && Game1.activeClickableMenu is TitleMenu title)
         {
             if (this.titleSeenAt == default)
                 this.titleSeenAt = DateTime.UtcNow;
             if (DateTime.UtcNow - this.titleSeenAt < TimeSpan.FromSeconds(3))
                 return;
-            this.loadRequested = true;
-            this.Monitor.Log($"loading save {this.saveSlot}", LogLevel.Info);
-            Game1.exitActiveMenu();
-            SaveGame.Load(this.saveSlot);
+            this.worldRequested = true;
+            this.CreateWorld(title);
             return;
         }
 
-        if (!this.saveLoaded || DateTime.UtcNow < this.stepAt)
+        if (this.worldRequested && !this.worldReady && Context.IsWorldReady && Game1.activeClickableMenu is null && !Game1.fadeToBlack && Game1.fadeToBlackAlpha <= 0f)
+        {
+            this.worldReady = true;
+            Game1.options = this.titleOptions!;
+            this.OnWorldReady();
+        }
+
+        if (!this.worldReady || DateTime.UtcNow < this.stepAt)
             return;
 
         try
@@ -89,6 +140,7 @@ public sealed class CaptureMod : Mod
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
                 break;
             case 1:
+                this.aimY = 200;
                 this.OpenAskMenu();
                 this.step = 2;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
@@ -100,7 +152,7 @@ public sealed class CaptureMod : Mod
                 break;
             case 3:
                 this.CloseDialogue();
-                this.PositionAcceptedScene();
+                this.aimY = 300;
                 this.step = 4;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
                 break;
@@ -111,13 +163,13 @@ public sealed class CaptureMod : Mod
                 break;
             case 5:
                 this.TakeScreenshot("accepted");
-                this.raiseAcceptedView = false;
                 this.step = 6;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
                 break;
             case 6:
                 this.CloseDialogue();
                 this.PlanAbigail();
+                Game1.warpFarmer("Town", 30, 72, 1);
                 this.step = 20;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
                 break;
@@ -139,21 +191,32 @@ public sealed class CaptureMod : Mod
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
                 break;
             case 7:
+                this.aimY = null;
                 this.PrepareMorningReminder();
                 this.step = 8;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
                 break;
             case 8:
-                this.AddReminderHud();
+                if (Game1.currentLocation?.NameOrUniqueName != "FarmHouse" || Game1.isWarping)
+                {
+                    this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                    break;
+                }
+                Game1.player.Position = new Vector2(7 * 64, 5 * 64);
+                Game1.forceSnapOnNextViewportUpdate = true;
+                this.FireDayStarted();
                 this.step = 9;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromMilliseconds(700);
                 break;
             case 9:
                 this.TakeScreenshot("morning-reminder");
+                Game1.options.desiredBaseZoomLevel = 1f;
                 this.step = 10;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(6);
                 break;
             case 10:
+                this.clampToMap = false;
+                this.aimY = 380;
                 this.PrepareSaloonMeeting();
                 this.step = 11;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
@@ -164,20 +227,44 @@ public sealed class CaptureMod : Mod
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(5);
                 break;
             case 12:
+                this.RequireAdjacent("Clint");
                 this.TakeScreenshot("meetup-saloon");
                 this.step = 13;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
                 break;
             case 13:
                 this.CloseDialogue();
+                this.aimY = null;
+                Game1.options.desiredBaseZoomLevel = 1f;
                 this.PrepareSquareMeeting();
                 this.step = 14;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
                 break;
             case 14:
                 this.TakeScreenshot("meetup-town-square");
-                this.step = 15;
+                this.step = 23;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                break;
+            case 23:
+                this.PrepareRefusal();
+                this.step = 24;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+                break;
+            case 24:
+                this.ShowRefusal();
+                this.step = 25;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(4);
+                break;
+            case 25:
+                this.TakeScreenshot("refused");
+                this.step = 26;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                break;
+            case 26:
+                this.CloseDialogue();
+                this.aimY = null;
+                this.step = 15;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
                 break;
             case 15:
                 this.OpenConfigMenu();
@@ -191,6 +278,31 @@ public sealed class CaptureMod : Mod
                 break;
             case 17:
                 this.SmokeSaveRoundTrip();
+                Game1.exitActiveMenu();
+                this.step = 30;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                break;
+            case 30:
+                this.PrepareEveningScene();
+                this.fadeWaits = 0;
+                this.step = 31;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                break;
+            case 31:
+                // Wait out the warp fade: a shot taken mid-fade is black.
+                if (Game1.isWarping || Game1.fadeToBlack || Game1.fadeToBlackAlpha > 0f || Game1.globalFade || Game1.currentLocation?.NameOrUniqueName != this.RequireNpc(EveningNpc).currentLocation?.NameOrUniqueName)
+                {
+                    if (++this.fadeWaits > 20)
+                        throw new InvalidOperationException($"the warp fade never finished (alpha={Game1.fadeToBlackAlpha})");
+                    this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                    break;
+                }
+                this.step = 32;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+                break;
+            case 32:
+                this.RequireClearFrame();
+                this.TakeScreenshot("meetup-saloon-evening");
                 this.Monitor.Log("capture complete", LogLevel.Info);
                 this.step = 18;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
@@ -198,6 +310,61 @@ public sealed class CaptureMod : Mod
             case 18:
                 Environment.Exit(0);
                 break;
+        }
+    }
+
+    private const string EveningNpc = "Abigail";
+
+    private int fadeWaits;
+
+    private void RequireClearFrame()
+    {
+        this.Monitor.Log($"frame state: fade={Game1.fadeToBlack} alpha={Game1.fadeToBlackAlpha} global={Game1.globalFade} warping={Game1.isWarping} loc={Game1.currentLocation?.NameOrUniqueName} viewport={Game1.viewport.X},{Game1.viewport.Y} lighting={Game1.drawLighting} time={Game1.timeOfDay}", LogLevel.Info);
+        if (Game1.fadeToBlack || Game1.fadeToBlackAlpha > 0f || Game1.globalFade)
+            throw new InvalidOperationException("the screen is still fading at shot time");
+    }
+
+    /// <summary>An evening meetup as the mod makes it: the villager at the meeting spot, the player beside them, the real greeting up.</summary>
+    private void PrepareEveningScene()
+    {
+        // Abigail's earlier town square plan would turn the saloon request down as already planned.
+        this.CallMod("CancelPlanned", this.RequireMeetup(EveningNpc));
+        ClearHud();
+        Game1.displayHUD = false;
+        Game1.options.desiredUIScale = 1f;
+        Game1.options.desiredBaseZoomLevel = 2f;
+        Game1.isRaining = false;
+        Game1.timeOfDay = 600;
+        this.SetHearts(EveningNpc, 500);
+        NPC npc = this.RequireNpc(EveningNpc);
+        object? result = this.CallMod("Request", npc, "saloon", 0, 1900, false);
+        Game1.timeOfDay = 1910;
+        object meetup = this.RequireMeetup(EveningNpc);
+        this.CallMod("EnsureAtPlace", meetup);
+        Point spot = npc.TilePoint;
+        Game1.warpFarmer(npc.currentLocation.NameOrUniqueName, spot.X - 1, spot.Y, 1);
+        Game1.player.FacingDirection = 1;
+        npc.facePlayer(Game1.player);
+        this.AddCrowd(npc.currentLocation, spot);
+        // Feet at about this height keeps the room's bottom edge out of frame.
+        this.aimY = 600;
+        this.Monitor.Log($"evening scene: request={result} npc={npc.currentLocation?.NameOrUniqueName} {spot.X},{spot.Y}", LogLevel.Info);
+    }
+
+    /// <summary>Other villagers at the same hour, standing around the pair.</summary>
+    private void AddCrowd(GameLocation where, Point spot)
+    {
+        (string Name, int Dx, int Dy, int Face)[] others =
+        {
+            ("Gus", -3, -3, 2), ("Emily", 2, -3, 2), ("Shane", -4, 2, 1), ("Willy", 4, 1, 3), ("Pam", 1, 3, 0)
+        };
+        foreach ((string name, int dx, int dy, int face) in others)
+        {
+            NPC? other = Game1.getCharacterFromName(name);
+            if (other is null)
+                continue;
+            Game1.warpCharacter(other, where.NameOrUniqueName, new Point(spot.X + dx, spot.Y + dy));
+            other.faceDirection(face);
         }
     }
 
@@ -213,11 +380,11 @@ public sealed class CaptureMod : Mod
 
         NPC clint = this.RequireNpc("Clint");
         Game1.warpCharacter(clint, "Town", new Point(41, 72));
-        clint.faceDirection(2);
-        Game1.warpFarmer("Town", 41, 73, 0);
-        Game1.player.FacingDirection = 0;
+        clint.faceDirection(3);
+        Game1.warpFarmer("Town", 40, 72, 1);
+        Game1.player.FacingDirection = 1;
 
-        this.Monitor.Log($"prepared world at Town 41,73 time={Game1.timeOfDay} clint={clint.currentLocation?.NameOrUniqueName} {clint.TilePoint.X},{clint.TilePoint.Y}", LogLevel.Info);
+        this.Monitor.Log($"prepared world at Town 40,72 time={Game1.timeOfDay} clint={clint.currentLocation?.NameOrUniqueName} {clint.TilePoint.X},{clint.TilePoint.Y}", LogLevel.Info);
     }
 
     private void SetHearts(string name, int points)
@@ -232,14 +399,6 @@ public sealed class CaptureMod : Mod
         NPC clint = this.RequireNpc("Clint");
         this.CallMod("AskWhere", clint);
         this.Monitor.Log($"opened ask menu; activeMenu={Game1.activeClickableMenu?.GetType().Name ?? "none"} dialogueUp={Game1.dialogueUp}", LogLevel.Info);
-    }
-
-    private void PositionAcceptedScene()
-    {
-        Game1.warpFarmer("Town", 40, 72, 1);
-        Game1.player.FacingDirection = 1;
-        this.raiseAcceptedView = true;
-        this.Monitor.Log("positioned player left of Clint at Town 40,72", LogLevel.Info);
     }
 
     private void ShowAccepted()
@@ -317,29 +476,25 @@ public sealed class CaptureMod : Mod
         return names.OrderBy(n => n).ToArray();
     }
 
+    /// <summary>The real day-start reminders for the meetups planned today, in the farmhouse as the day begins.</summary>
     private void PrepareMorningReminder()
     {
         ClearHud();
-        Game1.timeOfDay = 900;
-        Game1.warpFarmer("Forest", 30, 17, 2);
+        Game1.timeOfDay = 610;
+        Game1.options.desiredUIScale = 1f;
+        // Zoomed so most of the room fills the frame, the player in the upper middle above the notes.
+        Game1.options.desiredBaseZoomLevel = 2.4f;
+        Game1.warpFarmer("FarmHouse", 7, 5, 2);
+        this.clampToMap = true;
         Game1.player.FacingDirection = 2;
-        this.Monitor.Log($"prepared morning reminder at Forest 30,17 time={Game1.timeOfDay}", LogLevel.Info);
+        this.Monitor.Log("prepared morning reminder in the farmhouse", LogLevel.Info);
     }
 
-    private void AddReminderHud()
+    private void FireDayStarted()
     {
-        this.CallMod("ShowHud", "hud.missed", new Dictionary<string, string>
-        {
-            ["npc"] = "Emily",
-            ["place"] = "the beach",
-        }, true);
-        this.CallMod("ShowHud", "hud.reminder", new Dictionary<string, string>
-        {
-            ["npc"] = "Abigail",
-            ["place"] = "the town square",
-            ["time"] = Game1.getTimeOfDayString(1500),
-        }, false);
-        this.Monitor.Log("added missed and reminder HUD notes", LogLevel.Info);
+        object args = Activator.CreateInstance(typeof(DayStartedEventArgs), nonPublic: true)!;
+        this.CallMod("OnDayStarted", null, args);
+        this.Monitor.Log("ran the day-start handler", LogLevel.Info);
     }
 
     private void PrepareSaloonMeeting()
@@ -348,10 +503,24 @@ public sealed class CaptureMod : Mod
         Game1.timeOfDay = 1200;
         object meetup = this.RequireMeetup("Clint");
         this.CallMod("EnsureAtPlace", meetup);
-        Game1.warpFarmer("Saloon", 15, 22, 0);
-        Game1.player.FacingDirection = 0;
         NPC clint = this.RequireNpc("Clint");
+        // Side by side next to the meeting spot (15,21), well inside the room; the zoom keeps the map filling the frame behind the box.
+        Game1.options.desiredUIScale = 1f;
+        Game1.options.desiredBaseZoomLevel = 3f;
+        Game1.warpCharacter(clint, "Saloon", new Point(17, 20));
+        clint.faceDirection(3);
+        Game1.warpFarmer("Saloon", 16, 20, 1);
+        Game1.player.FacingDirection = 1;
         this.Monitor.Log($"prepared saloon scene; clint={clint.currentLocation?.NameOrUniqueName} {clint.TilePoint.X},{clint.TilePoint.Y} player={Game1.currentLocation?.NameOrUniqueName} {Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} map={Game1.currentLocation?.map?.Layers[0].LayerWidth}x{Game1.currentLocation?.map?.Layers[0].LayerHeight}", LogLevel.Info);
+    }
+
+    private void RequireAdjacent(string name)
+    {
+        NPC npc = this.RequireNpc(name);
+        bool ok = npc.currentLocation == Game1.currentLocation && Math.Abs(npc.TilePoint.X - Game1.player.TilePoint.X) + Math.Abs(npc.TilePoint.Y - Game1.player.TilePoint.Y) == 1;
+        this.Monitor.Log($"{name} at {npc.TilePoint.X},{npc.TilePoint.Y} in {npc.currentLocation?.Name}; player {Game1.player.TilePoint.X},{Game1.player.TilePoint.Y}; adjacent={ok}", ok ? LogLevel.Info : LogLevel.Error);
+        if (!ok)
+            throw new InvalidOperationException($"smoke failed: {name} is not beside the player");
     }
 
     private void ShowSaloonDialogue()
@@ -375,9 +544,36 @@ public sealed class CaptureMod : Mod
         this.Monitor.Log($"prepared square meeting; abigail={abigail.currentLocation?.NameOrUniqueName} {abigail.TilePoint.X},{abigail.TilePoint.Y} player={Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} activeMenu={Game1.activeClickableMenu?.GetType().Name ?? "none"} dialogueUp={Game1.dialogueUp}", LogLevel.Info);
     }
 
+    /// <summary>A villager the player barely knows, on the beach, ready to turn down a request.</summary>
+    private void PrepareRefusal()
+    {
+        ClearHud();
+        Game1.timeOfDay = 1100;
+        this.SetHearts("Sam", 0);
+        NPC sam = this.RequireNpc("Sam");
+        Game1.warpCharacter(sam, "Beach", new Point(31, 20));
+        sam.faceDirection(3);
+        Game1.warpFarmer("Beach", 30, 20, 1);
+        Game1.player.FacingDirection = 1;
+        this.aimY = 300;
+        this.Monitor.Log($"prepared refusal on the beach; sam={sam.currentLocation?.NameOrUniqueName} {sam.TilePoint.X},{sam.TilePoint.Y}", LogLevel.Info);
+    }
+
+    private void ShowRefusal()
+    {
+        NPC sam = this.RequireNpc("Sam");
+        object? result = this.CallMod("Request", sam, "square", 1, 1500, true);
+        bool ok = result?.ToString() == "NotEnoughHearts";
+        this.Monitor.Log($"asked Sam for a meetup with no friendship: {result} ok={ok}", ok ? LogLevel.Info : LogLevel.Error);
+        if (!ok)
+            throw new InvalidOperationException("smoke failed: a villager with too few hearts did not refuse");
+    }
+
     private void OpenConfigMenu()
     {
         ClearHud();
+        Game1.displayHUD = false;
+        Game1.options.showClearBackgrounds = true;
         if (Game1.activeClickableMenu is not null)
             Game1.exitActiveMenu();
         IGenericModConfigMenuApi? configMenu = this.Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu");
