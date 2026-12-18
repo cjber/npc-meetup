@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "b9a55665185dbb4a20b09357a9837a52d99969610580fb74064477d845cf6acb",
+  "input_digest": "f29ddf9d14f88b36d076fd616d26cd7e05dca0411b339ace04ab1131cdb4471b",
   "digest_scheme": 3,
-  "source_commit": "c0dbf0a4f5f41adb0c44d5885fdf2338b3b33952",
+  "source_commit": "1c092bcc9388ed8d8a6c08dbd73da9b9ecdc6c57",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T20:38:56Z"
+    "finished_at": "2026-12-18T23:14:40Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T20:39:04Z",
+    "reviewed_at": "2026-12-18T23:15:01Z",
     "coverage": {
       "verdict": "pass",
       "note": "Asking, choosing a place, choosing once or weekly, accepting, a weekly streak, refusing, the plans menu, reminders, both meeting places and settings are all shown."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/accepted.png",
       "kind": "capture",
-      "sha256": "5fc52bec220dce72fe35c9aa5e03904c14a324b8070132ae9f38e0c0d7bc2424",
+      "sha256": "453f74a69d73a20cf578e04e50c7aad4ca9330ba6eb443a93a1134a4eaba65aa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/ask-menu.png",
       "kind": "capture",
-      "sha256": "44d1e52fba8d532310b97b257701b224f54220e823519653910544b300deae7c",
+      "sha256": "9c752e956925c4c41c667a4fcf6702aeb9b90f45d6bc8261ca1eba058488ba9a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/meetup-saloon-evening.png",
       "kind": "capture",
-      "sha256": "07d7f03d5dc05d2577a3090c3bebb955b439e18da23518288ad307b4d17b76d4",
+      "sha256": "70bd245c096dcdb99fb56adfbdb0d9be0eb0e99a92456c9b4fd74c45d411a37d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/meetup-saloon.png",
       "kind": "capture",
-      "sha256": "2401a9b44440fefabf7ae182405869081b534757b0c5142744d7cf43841c4ad8",
+      "sha256": "1b7ab9ca1c1773512813df35edaa9a95bf848e9660973bdfb404a7463982f891",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/meetup-town-square.png",
       "kind": "capture",
-      "sha256": "341efa553c77a34f1bcda972611d5ff4709d805ccb7cbe1000d170d23d0e0d4a",
+      "sha256": "76aef706cca59d362102686d5271504f8b04262f2fb9db8769ce0ca12860772d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/morning-reminder.png",
       "kind": "capture",
-      "sha256": "ea998451b30b88f75ad88724402bfc1a02ae2c8500cf9de5a6fee8583ae1cabb",
+      "sha256": "ccfb9a15011fe291df88410bac5ae6964dbadcc569b756177d11377165dcffdd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/plans-menu.png",
       "kind": "capture",
-      "sha256": "2747a20ff7143f07b5723e09daab1f268e19e961a281905d26e49965f9770e21",
+      "sha256": "e7c5f3588ded24980e5370eb075c3669b07270df48f0d128dedd809e211a91b3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/refused.png",
       "kind": "capture",
-      "sha256": "f5ebd2c548c4592f26e0c09532d8fdc53f40405012c5c775d9cda0fe63abfaab",
+      "sha256": "ceb8cb4b2ec0000a9aef521ed6055a7d1ed2cf9b5213ea067698b00eaa8cefa2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/weekly-menu.png",
       "kind": "capture",
-      "sha256": "372c664ca4f75a7c23756e82187503329de9a961135455ee45d1390b3c5bdebc",
+      "sha256": "46f6c4b402a7db398801672332f306f2bb7053a6184bd0a443fc84cd3c7b6cd2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/weekly-streak.png",
       "kind": "capture",
-      "sha256": "2bc68bf6c3ee88309a4e764654ea6cf84d41dcc72f728d43b0df86537b14050b",
+      "sha256": "de82c76f854a8388cf9a446197dfe61da4fc93a80fa524b5ca7a5e18cf8baba8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
