@@ -14,6 +14,12 @@ public sealed class Meetup
     /// <summary>Meeting time in 24h game time, for example 1500.</summary>
     public int Time { get; set; }
 
+    /// <summary>Whether this meetup repeats every week: keeping it plans the same one for next week.</summary>
+    public bool Weekly { get; set; }
+
+    /// <summary>Weeks in a row the player has kept this weekly meetup before this one.</summary>
+    public int Streak { get; set; }
+
     /// <summary>Whether the player has met them.</summary>
     public bool Completed { get; set; }
 }

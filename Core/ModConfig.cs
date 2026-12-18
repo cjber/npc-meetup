@@ -70,6 +70,12 @@ public sealed class ModConfig
     /// <summary>Friendship points for showing up and talking to them.</summary>
     public int FriendshipReward { get; set; } = 80;
 
+    /// <summary>Extra friendship for each week in a row a weekly meetup was kept.</summary>
+    public int StreakBonus { get; set; } = 10;
+
+    /// <summary>The most extra friendship a streak can add to one meetup.</summary>
+    public int MaxStreakBonus { get; set; } = 50;
+
     /// <summary>Friendship points lost when you never show up.</summary>
     public int MissedPenalty { get; set; } = 50;
 
@@ -105,6 +111,8 @@ public sealed class ModConfig
         this.WaitMinutes = Clamp(this.WaitMinutes, MinWaitMinutes, MaxWaitMinutes, ref changed);
         this.FriendshipReward = Clamp(this.FriendshipReward, 0, MaxFriendshipChange, ref changed);
         this.MissedPenalty = Clamp(this.MissedPenalty, 0, MaxFriendshipChange, ref changed);
+        this.StreakBonus = Clamp(this.StreakBonus, 0, MaxFriendshipChange, ref changed);
+        this.MaxStreakBonus = Clamp(this.MaxStreakBonus, 0, MaxFriendshipChange, ref changed);
 
         List<int> times = (this.TimeOptions ?? new())
             .Where(MeetupRules.IsValidMeetingTime)
