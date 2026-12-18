@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
 
 - Weekly meetups: after the time menu, choose "Every week" and the villager meets you at the same place and time each week. Each kept week in a row adds a friendship bonus (`StreakBonus`, `MaxStreakBonus`), a rainy, festival or away day skips a week without ending the series, and missing one ends it. `meetup_ask` takes an optional `weekly`.
