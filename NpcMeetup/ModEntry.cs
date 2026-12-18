@@ -745,7 +745,7 @@ public sealed partial class ModEntry : Mod
             this.Monitor.Log("Only the host can cancel meetups.", LogLevel.Info);
             return;
         }
-        Meetup? m = args.Length == 1 ? this.meetups.FirstOrDefault(x => string.Equals(x.Npc, args[0], StringComparison.OrdinalIgnoreCase)) : null;
+        Meetup? m = args.Length == 1 ? MeetupRules.Upcoming(this.meetups, Today).FirstOrDefault(x => string.Equals(x.Npc, args[0], StringComparison.OrdinalIgnoreCase)) : null;
         if (m == null)
         {
             this.Monitor.Log("Usage: meetup_cancel <npc> (see meetup_list).", LogLevel.Info);
