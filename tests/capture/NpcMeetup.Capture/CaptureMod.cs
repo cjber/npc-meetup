@@ -169,7 +169,25 @@ public sealed class CaptureMod : Mod
             case 6:
                 this.CloseDialogue();
                 this.PlanAbigail();
+                this.SetStreak("Clint", 3);
                 Game1.warpFarmer("Town", 30, 72, 1);
+                this.step = 40;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                break;
+            case 40:
+                this.aimY = 200;
+                this.OpenRepeatMenu();
+                this.step = 41;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+                break;
+            case 41:
+                this.TakeScreenshot("weekly-menu");
+                this.step = 42;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                break;
+            case 42:
+                this.CloseDialogue();
+                this.aimY = 300;
                 this.step = 20;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
                 break;
@@ -229,6 +247,21 @@ public sealed class CaptureMod : Mod
             case 12:
                 this.RequireAdjacent("Clint");
                 this.TakeScreenshot("meetup-saloon");
+                this.step = 43;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                break;
+            case 43:
+                // The streak note the real meeting raised, shown again with the box closed so it can be read.
+                this.CloseDialogue();
+                Game1.options.desiredBaseZoomLevel = 2f;
+                this.aimY = 520;
+                this.ShowStreakNote();
+                this.step = 44;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+                break;
+            case 44:
+                this.TakeScreenshot("weekly-streak");
+                this.SmokeWeeklyRenews(this.keptSaloon!);
                 this.step = 13;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
                 break;
@@ -404,9 +437,40 @@ public sealed class CaptureMod : Mod
     private void ShowAccepted()
     {
         NPC clint = this.RequireNpc("Clint");
-        object? result = this.CallMod("Request", clint, "saloon", 0, 1200, true);
+        object? result = this.CallMod("Request", clint, "saloon", 0, 1200, true, true);
         this.Monitor.Log($"requested saloon meetup with Clint: {result}; activeMenu={Game1.activeClickableMenu?.GetType().Name ?? "none"} dialogueUp={Game1.dialogueUp}", LogLevel.Info);
     }
+
+    private object? keptSaloon;
+
+    private void ShowStreakNote()
+    {
+        object next = this.RequireMeetup("Clint");
+        int weeks = (int)next.GetType().GetProperty("Streak")!.GetValue(next)!;
+        var tokens = new Dictionary<string, string> { ["npc"] = "Clint", ["weeks"] = weeks.ToString(), ["bonus"] = ((weeks - 1) * 10).ToString() };
+        this.CallMod("Notify", "hud.streak", tokens, false);
+    }
+
+    private void SetStreak(string npcName, int streak)
+    {
+        object meetup = this.RequireMeetup(npcName);
+        meetup.GetType().GetProperty("Streak")!.SetValue(meetup, streak);
+    }
+
+    /// <summary>The weekly question for Abigail at the town square, with her beside the player.</summary>
+    private void OpenRepeatMenu()
+    {
+        NPC abigail = this.RequireNpc("Abigail");
+        Game1.warpCharacter(abigail, "Town", new Point(31, 72));
+        abigail.faceDirection(3);
+        Game1.player.FacingDirection = 1;
+        object place = this.RequirePlace("square");
+        this.CallMod("AskRepeat", abigail, place, 0, 1500);
+        this.Monitor.Log($"opened weekly question; activeMenu={Game1.activeClickableMenu?.GetType().Name ?? "none"} dialogueUp={Game1.dialogueUp}", LogLevel.Info);
+    }
+
+    private object RequirePlace(string id) =>
+        this.CallMod("Place", id) ?? throw new InvalidOperationException($"missing place {id}");
 
     private int[] abigailScheduleBefore = Array.Empty<int>();
 
@@ -527,8 +591,41 @@ public sealed class CaptureMod : Mod
     {
         object meetup = this.RequireMeetup("Clint");
         NPC clint = this.RequireNpc("Clint");
+        this.keptSaloon = meetup;
         this.CallMod("Meet", meetup, clint);
+        // Its streak note would sit half behind the box; step 43 shows it with the box closed.
+        ClearHud();
         this.Monitor.Log($"opened saloon meeting dialogue; activeMenu={Game1.activeClickableMenu?.GetType().Name ?? "none"} dialogueUp={Game1.dialogueUp}", LogLevel.Info);
+    }
+
+    /// <summary>Smoke: keeping a weekly meetup plans the same one for next week with a longer streak, and a rained-off day skips a week without ending the series.</summary>
+    private void SmokeWeeklyRenews(object kept)
+    {
+        int day = (int)kept.GetType().GetProperty("Day")!.GetValue(kept)!;
+        int streak = (int)kept.GetType().GetProperty("Streak")!.GetValue(kept)!;
+        object next = this.RequireMeetup("Clint");
+        bool renewed = !ReferenceEquals(next, kept)
+            && (int)next.GetType().GetProperty("Day")!.GetValue(next)! == day + 7
+            && (int)next.GetType().GetProperty("Streak")!.GetValue(next)! == streak + 1
+            && (bool)next.GetType().GetProperty("Weekly")!.GetValue(next)!;
+        this.Monitor.Log($"smoke weekly-renew: kept day {day} streak {streak}, renewed={renewed}", renewed ? LogLevel.Info : LogLevel.Error);
+        if (!renewed)
+            throw new InvalidOperationException("smoke failed: a kept weekly meetup did not plan the next week");
+
+        NPC emily = this.RequireNpc("Emily");
+        this.SetHearts("Emily", 500);
+        this.CallMod("Request", emily, "beach", 0, 1800, false, true);
+        object plan = this.RequireMeetup("Emily");
+        int planDay = (int)plan.GetType().GetProperty("Day")!.GetValue(plan)!;
+        Game1.isRaining = true;
+        this.CallMod("Apply", plan, false);
+        Game1.isRaining = false;
+        object after = this.RequireMeetup("Emily");
+        bool skipped = (int)after.GetType().GetProperty("Day")!.GetValue(after)! == planDay + 7 && (bool)after.GetType().GetProperty("Weekly")!.GetValue(after)!;
+        this.CallMod("CancelPlanned", after);
+        this.Monitor.Log($"smoke weekly-weather: skipped to next week={skipped}", skipped ? LogLevel.Info : LogLevel.Error);
+        if (!skipped)
+            throw new InvalidOperationException("smoke failed: a rained-off weekly meetup did not carry on next week");
     }
 
     private void PrepareSquareMeeting()
@@ -619,7 +716,9 @@ public sealed class CaptureMod : Mod
             throw new InvalidOperationException("mod entry not found");
         MethodInfo method = this.modEntry.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
             ?? throw new InvalidOperationException($"method {name} not found");
-        return method.Invoke(this.modEntry, args);
+        // Optional parameters the caller leaves out take their defaults.
+        object?[] full = Enumerable.Range(0, method.GetParameters().Length).Select(i => i < args.Length ? args[i] : Type.Missing).ToArray();
+        return method.Invoke(this.modEntry, BindingFlags.OptionalParamBinding, null, full, null);
     }
 
     private object? FindModEntry()

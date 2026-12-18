@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Weekly meetups: after the time menu, choose "Every week" and the villager meets you at the same place and time each week. Each kept week in a row adds a friendship bonus (`StreakBonus`, `MaxStreakBonus`), a rainy, festival or away day skips a week without ending the series, and missing one ends it. `meetup_ask` takes an optional `weekly`.
 - Press the ask key with no villager nearby to see your planned meetups and cancel one from the menu.
 - A note appears when a villager reaches the meeting spot and you are somewhere else.
 - Rain, storms and snow turn down or cancel meetups at outdoor places (the town square, beach, mountain lake and Cindersap Forest) and leave those days out of the day menu. The new `AvoidBadWeather` setting turns this off, and a custom place opts in with `"Outdoors": true`.

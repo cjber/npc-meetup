@@ -67,7 +67,7 @@ public sealed partial class ModEntry : Mod
         helper.Events.Multiplayer.ModMessageReceived += this.OnModMessageReceived;
 
         helper.ConsoleCommands.Add("meetup_list", "List planned meetups.", (_, _) => this.ListCommand());
-        helper.ConsoleCommands.Add("meetup_ask", "Plan a meetup without the menu: meetup_ask <npc> <place id> <days ahead> <time>, for example meetup_ask Clint saloon 1 1500.", this.AskCommand);
+        helper.ConsoleCommands.Add("meetup_ask", "Plan a meetup without the menu: meetup_ask <npc> <place id> <days ahead> <time> [weekly], for example meetup_ask Clint saloon 1 1500 weekly.", this.AskCommand);
         helper.ConsoleCommands.Add("meetup_cancel", "Cancel a planned meetup: meetup_cancel <npc>.", this.CancelCommand);
     }
 
@@ -255,7 +255,7 @@ public sealed partial class ModEntry : Mod
         if (npc != null && this.config.MissedPenalty > 0)
             Game1.player.changeFriendship(-this.config.MissedPenalty, npc);
         this.Notify(
-            "hud.missed",
+            m.Weekly ? "hud.missed.weekly" : "hud.missed",
             new Dictionary<string, string>
             {
                 ["npc"] = NpcName(m.Npc),
@@ -275,10 +275,13 @@ public sealed partial class ModEntry : Mod
         _ => "hud.cancelled",
     };
 
-    private void Cancel(Meetup m, CancelReason reason)
+    /// <summary>Cancel a meetup that could not go ahead. A weekly meetup carries on next week after a bad day; <paramref name="renew"/> is false for a request that was refused on the spot.</summary>
+    private void Cancel(Meetup m, CancelReason reason, bool renew = true)
     {
         this.meetups.Remove(m);
         this.applied.Remove(m);
+        if (renew && m.Weekly && MeetupRules.SeriesSurvives(reason))
+            this.meetups.Add(MeetupRules.NextWeekly(m, m.Streak));
         string key = CancelKey(reason);
         this.Notify(
             key,
@@ -313,7 +316,7 @@ public sealed partial class ModEntry : Mod
         CancelReason reason = MeetupRules.CancelReasonFor(place != null, found != null, IsFestival(Today), found != null && IsAway(found), place != null && MeetupRules.BlockedByWeather(this.config, place, IsBadWeatherDay(Today)));
         if (reason != CancelReason.None)
         {
-            this.Cancel(m, reason);
+            this.Cancel(m, reason, renew: !isToday);
             return false;
         }
 
@@ -469,16 +472,35 @@ public sealed partial class ModEntry : Mod
         m.Completed = true;
         this.applied.Remove(m);
         npc.facePlayer(Game1.player);
-        if (this.config.FriendshipReward > 0)
-            Game1.player.changeFriendship(this.config.FriendshipReward, npc);
+        int bonus = m.Weekly ? MeetupRules.StreakReward(this.config, m.Streak) : 0;
+        if (this.config.FriendshipReward + bonus > 0)
+            Game1.player.changeFriendship(this.config.FriendshipReward + bonus, npc);
         if (Game1.player.friendshipData.TryGetValue(npc.Name, out Friendship? friendship))
             friendship.TalkedToToday = true;
 
         bool late = Game1.timeOfDay > MeetupRules.AddMinutes(m.Time, 30);
         string line = this.T(late ? "meet.late" : "meet.ontime", new { place = this.PlaceName(m), player = Game1.player.Name });
         Game1.DrawDialogue(new Dialogue(npc, null, line));
-        this.Monitor.Log($"Met {m.Npc} at {m.PlaceId} at {Game1.timeOfDay} (planned {m.Time}).", LogLevel.Info);
+        this.Monitor.Log($"Met {m.Npc} at {m.PlaceId} at {Game1.timeOfDay} (planned {m.Time}, streak {m.Streak}, bonus {bonus}).", LogLevel.Info);
+        if (m.Weekly)
+            this.PlanNextWeek(m, bonus);
         this.BroadcastState();
+    }
+
+    /// <summary>Plan next week's meetup of a weekly series and tell the player about the streak.</summary>
+    private void PlanNextWeek(Meetup kept, int bonus)
+    {
+        Meetup next = MeetupRules.NextWeekly(kept, kept.Streak + 1);
+        this.meetups.Add(next);
+        var tokens = new Dictionary<string, string>
+        {
+            ["npc"] = NpcName(kept.Npc),
+            ["place"] = this.PlaceName(kept),
+            ["when"] = this.When(next),
+            ["weeks"] = next.Streak.ToString(),
+            ["bonus"] = bonus.ToString(),
+        };
+        this.Notify(bonus > 0 ? "hud.streak" : "hud.nextweek", tokens, error: false);
     }
 
     // Asking
@@ -508,7 +530,7 @@ public sealed partial class ModEntry : Mod
             return;
         }
         List<Response> choices = plans
-            .Select(m => new Response(m.Npc, this.T("menu.plans.item", new { npc = NpcName(m.Npc), place = this.PlaceName(m), when = this.When(m) })))
+            .Select(m => new Response(m.Npc, this.T(PlanItemKey(m), new { npc = NpcName(m.Npc), place = this.PlaceName(m), when = this.When(m), streak = m.Streak })))
             .Append(new Response("cancel", this.T("menu.cancel")))
             .ToList();
         Game1.currentLocation.createQuestionDialogue(this.T(Context.IsMainPlayer ? "menu.plans" : "menu.plans.farmhand"), choices.ToArray(), (_, answer) =>
@@ -523,6 +545,9 @@ public sealed partial class ModEntry : Mod
         });
     }
 
+    private static string PlanItemKey(Meetup m) =>
+        !m.Weekly ? "menu.plans.item" : m.Streak > 0 ? "menu.plans.item.streak" : "menu.plans.item.weekly";
+
     private void ConfirmCancel(Meetup m)
     {
         Response[] choices =
@@ -530,7 +555,7 @@ public sealed partial class ModEntry : Mod
             new("yes", this.T("menu.cancelyes")),
             new("no", this.T("menu.cancelno")),
         };
-        Game1.currentLocation.createQuestionDialogue(this.T("menu.cancelconfirm", new { npc = NpcName(m.Npc), place = this.PlaceName(m), when = this.When(m) }), choices, (_, answer) =>
+        Game1.currentLocation.createQuestionDialogue(this.T(m.Weekly ? "menu.cancelconfirm.weekly" : "menu.cancelconfirm", new { npc = NpcName(m.Npc), place = this.PlaceName(m), when = this.When(m) }), choices, (_, answer) =>
         {
             if (answer != "yes" || !this.meetups.Contains(m))
                 return;
@@ -585,19 +610,34 @@ public sealed partial class ModEntry : Mod
         Game1.currentLocation.createQuestionDialogue(this.T("menu.time"), choices.ToArray(), (_, answer) =>
         {
             if (int.TryParse(answer, out int time))
-                this.pendingQuestion = () => this.Request(npc, place.Id, offset, time, showDialogue: true);
+                this.pendingQuestion = () => this.AskRepeat(npc, place, offset, time);
+        });
+    }
+
+    private void AskRepeat(NPC npc, MeetingPlace place, int offset, int time)
+    {
+        Response[] choices =
+        {
+            new("once", this.T("menu.repeat.once")),
+            new("weekly", this.T("menu.repeat.weekly")),
+            new("cancel", this.T("menu.cancel")),
+        };
+        Game1.currentLocation.createQuestionDialogue(this.T("menu.repeat", new { npc = npc.displayName, place = place.Name }), choices, (_, answer) =>
+        {
+            if (answer is "once" or "weekly")
+                this.pendingQuestion = () => this.Request(npc, place.Id, offset, time, showDialogue: true, weekly: answer == "weekly");
         });
     }
 
     /// <summary>Ask the villager, record the meetup if they agree, and return the outcome.</summary>
-    private AskResult Request(NPC npc, string placeId, int offset, int time, bool showDialogue)
+    private AskResult Request(NPC npc, string placeId, int offset, int time, bool showDialogue, bool weekly = false)
     {
         int hearts = Game1.player.friendshipData.TryGetValue(npc.Name, out Friendship? f) ? f.Points / NPC.friendshipPointsPerHeartLevel : 0;
         int day = Today + offset;
         bool available = offset != 0 || !IsAway(npc);
         AskResult result = MeetupRules.Evaluate(this.config, npc.Name, hearts, this.meetups, placeId, Today, day, time, Game1.timeOfDay, IsFestival, available, IsBadWeatherDay(day));
 
-        var meetup = new Meetup { Npc = npc.Name, PlaceId = placeId, Day = day, Time = time };
+        var meetup = new Meetup { Npc = npc.Name, PlaceId = placeId, Day = day, Time = time, Weekly = weekly };
         if (result == AskResult.Accepted)
         {
             this.meetups.Add(meetup);
@@ -612,7 +652,7 @@ public sealed partial class ModEntry : Mod
 
         if (showDialogue)
         {
-            string key = result == AskResult.Accepted ? "reply.accepted" : "reply." + result.ToString().ToLowerInvariant();
+            string key = result == AskResult.Accepted ? (weekly ? "reply.accepted.weekly" : "reply.accepted") : "reply." + result.ToString().ToLowerInvariant();
             npc.facePlayer(Game1.player);
             Game1.DrawDialogue(new Dialogue(npc, null, this.T(key, new { place = this.Place(placeId)?.Name ?? placeId, when = this.When(meetup), player = Game1.player.Name, hearts = this.config.MinHearts })));
         }
@@ -652,7 +692,7 @@ public sealed partial class ModEntry : Mod
         if (this.meetups.Count == 0)
             this.Monitor.Log("No meetups planned.", LogLevel.Info);
         foreach (Meetup m in this.meetups.OrderBy(m => m.Day).ThenBy(m => m.Time))
-            this.Monitor.Log($"{m.Npc} at {this.PlaceName(m)} ({m.PlaceId}), day {m.Day} at {m.Time}{(m.Completed ? ", met" : "")}", LogLevel.Info);
+            this.Monitor.Log($"{m.Npc} at {this.PlaceName(m)} ({m.PlaceId}), day {m.Day} at {m.Time}{(m.Weekly ? $", weekly, streak {m.Streak}" : "")}{(m.Completed ? ", met" : "")}", LogLevel.Info);
     }
 
     private void AskCommand(string name, string[] args)
@@ -672,9 +712,10 @@ public sealed partial class ModEntry : Mod
             this.Monitor.Log("Only the host can plan meetups.", LogLevel.Info);
             return;
         }
-        if (args.Length != 4 || !int.TryParse(args[2], out int offset) || !int.TryParse(args[3], out int time))
+        bool weekly = args.Length == 5 && string.Equals(args[4], "weekly", StringComparison.OrdinalIgnoreCase);
+        if (args.Length is < 4 or > 5 || (args.Length == 5 && !weekly) || !int.TryParse(args[2], out int offset) || !int.TryParse(args[3], out int time))
         {
-            this.Monitor.Log("Usage: meetup_ask <npc> <place id> <days ahead> <time>. Place ids: " + string.Join(", ", this.config.Places.Select(p => p.Id)), LogLevel.Info);
+            this.Monitor.Log("Usage: meetup_ask <npc> <place id> <days ahead> <time> [weekly]. Place ids: " + string.Join(", ", this.config.Places.Select(p => p.Id)), LogLevel.Info);
             return;
         }
         NPC? npc = Game1.getCharacterFromName(args[0]);
@@ -683,7 +724,7 @@ public sealed partial class ModEntry : Mod
             this.Monitor.Log($"No villager named {args[0]}.", LogLevel.Info);
             return;
         }
-        AskResult result = this.Request(npc, args[1], offset, time, showDialogue: false);
+        AskResult result = this.Request(npc, args[1], offset, time, showDialogue: false, weekly: weekly);
         this.Monitor.Log($"{npc.Name}: {result}", LogLevel.Info);
     }
 
@@ -704,7 +745,7 @@ public sealed partial class ModEntry : Mod
             this.Monitor.Log("Only the host can cancel meetups.", LogLevel.Info);
             return;
         }
-        Meetup? m = args.Length == 1 ? this.meetups.FirstOrDefault(x => string.Equals(x.Npc, args[0], StringComparison.OrdinalIgnoreCase)) : null;
+        Meetup? m = args.Length == 1 ? MeetupRules.Upcoming(this.meetups, Today).FirstOrDefault(x => string.Equals(x.Npc, args[0], StringComparison.OrdinalIgnoreCase)) : null;
         if (m == null)
         {
             this.Monitor.Log("Usage: meetup_cancel <npc> (see meetup_list).", LogLevel.Info);

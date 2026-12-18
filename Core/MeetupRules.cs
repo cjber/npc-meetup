@@ -47,6 +47,28 @@ public static class MeetupRules
     public const int DayStart = 600;
     public const int LatestEnd = 2400;
 
+    /// <summary>Days between the meetups of a weekly series.</summary>
+    public const int WeekDays = 7;
+
+    /// <summary>Extra friendship for keeping a weekly meetup <paramref name="streak"/> weeks in a row, capped.</summary>
+    public static int StreakReward(ModConfig config, int streak) =>
+        Math.Min(Math.Max(0, streak) * config.StreakBonus, config.MaxStreakBonus);
+
+    /// <summary>The next meetup of a weekly series: same villager, place and time, seven days on.</summary>
+    public static Meetup NextWeekly(Meetup meetup, int streak) => new()
+    {
+        Npc = meetup.Npc,
+        PlaceId = meetup.PlaceId,
+        Day = meetup.Day + WeekDays,
+        Time = meetup.Time,
+        Weekly = true,
+        Streak = Math.Max(0, streak),
+    };
+
+    /// <summary>Whether a meetup that could not go ahead still leaves its weekly series standing: a bad day passes, a missing villager or place ends it.</summary>
+    public static bool SeriesSurvives(CancelReason reason) =>
+        reason is CancelReason.FestivalDay or CancelReason.BadWeather or CancelReason.NpcAway;
+
     /// <summary>Tiles a villager walks in ten game minutes, rounded down for a safe margin.</summary>
     public const int TilesPerTenMinutes = 12;
 
@@ -201,7 +223,7 @@ public static class MeetupRules
             MeetingPlace? place = config.Places.FirstOrDefault(p => string.Equals(p.Id, placeId, StringComparison.OrdinalIgnoreCase));
             if (place == null || !IsOpen(place, item.Time))
                 continue;
-            candidates.Add(new Meetup { Npc = npc, PlaceId = place.Id, Day = item.Day, Time = item.Time });
+            candidates.Add(new Meetup { Npc = npc, PlaceId = place.Id, Day = item.Day, Time = item.Time, Weekly = item.Weekly, Streak = item.Weekly ? Math.Max(0, item.Streak) : 0 });
         }
 
         List<Meetup> cleaned = new();

@@ -120,6 +120,24 @@ public sealed partial class ModEntry
             interval: 10);
         api.AddNumberOption(
             this.ModManifest,
+            () => this.config.StreakBonus,
+            value => this.config.StreakBonus = value,
+            () => this.T("config.streak.name"),
+            () => this.T("config.streak.tooltip"),
+            min: 0,
+            max: ModConfig.MaxFriendshipChange,
+            interval: 5);
+        api.AddNumberOption(
+            this.ModManifest,
+            () => this.config.MaxStreakBonus,
+            value => this.config.MaxStreakBonus = value,
+            () => this.T("config.maxstreak.name"),
+            () => this.T("config.maxstreak.tooltip"),
+            min: 0,
+            max: ModConfig.MaxFriendshipChange,
+            interval: 5);
+        api.AddNumberOption(
+            this.ModManifest,
             () => this.config.MissedPenalty,
             value => this.config.MissedPenalty = value,
             () => this.T("config.penalty.name"),

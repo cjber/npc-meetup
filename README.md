@@ -3,7 +3,7 @@
 [![CI](https://github.com/cjber/npc-meetup/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/npc-meetup/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/npc-meetup/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/npc-meetup/actions/workflows/release.yml)
 
-Stand next to a villager in Stardew Valley and press **N** to ask them to meet you at a place, day and time you choose. They walk there on the day and wait for you.
+Stand next to a villager in Stardew Valley and press **N** to ask them to meet you at a place, day and time you choose, once or every week. They walk there on the day and wait for you.
 
 ![Abigail waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon-evening.png)
 
@@ -22,7 +22,7 @@ Stand next to a villager in Stardew Valley and press **N** to ask them to meet y
 ## Quickstart
 
 1. Stand next to a villager you have at least 2 hearts with and press **N**.
-2. Pick a place, then a day, then a time.
+2. Pick a place, then a day, then a time, then whether it is just once or every week.
 3. On the day, go to the spot at the meeting time and talk to them.
 
 Press **N** with nobody beside you to see your planned meetups and cancel one.
@@ -57,6 +57,18 @@ You get a reminder in the morning. The villager's schedule is rewritten so they 
 
 *Two reminders shown as the day starts in the farmhouse: Clint at the Stardrop Saloon at 12:00 pm and Abigail at the town square at 3:00 pm.*
 
+### Weekly meetups
+
+Choose "Every week" and the villager meets you at the same place and time each week. Keeping one plans the next for seven days later and starts a streak: every week you keep in a row adds 10 more friendship to the reward, up to 50 extra. A rainy, festival or away day skips that week and the series carries on with its streak. Missing one ends it. The planned meetups menu marks weekly ones, with the streak, and cancelling one ends the series.
+
+![Asking Abigail how often to meet](docs/screenshots/weekly-menu.png)
+
+*After the day and time, the villager asks whether to meet just once or every week.*
+
+![A weekly streak note](docs/screenshots/weekly-streak.png)
+
+*Clint and the player in the saloon after a fourth weekly meetup in a row, with the note "Clint: 4 weeks in a row. +30 friendship."*
+
 ### Meeting
 
 Talk to them at the spot for +80 friendship. Arriving after the start time still counts while they wait.
@@ -67,7 +79,7 @@ Talk to them at the spot for +80 friendship. Arriving after the start time still
 
 ### Missing it
 
-If you never come, they lose 50 friendship and a note says they waited.
+If you never come, they lose 50 friendship and a note says they waited. A weekly meetup ends and its streak is lost.
 
 ### Refusals
 
@@ -80,7 +92,7 @@ Villagers decline with a reason: too few hearts, plans already made with you, th
 ### Console commands
 
 - `meetup_list`: list planned meetups.
-- `meetup_ask <npc> <place id> <days ahead> <time>`: plan a meetup without the menu, for example `meetup_ask Clint saloon 1 1500`.
+- `meetup_ask <npc> <place id> <days ahead> <time> [weekly]`: plan a meetup without the menu, for example `meetup_ask Clint saloon 1 1500 weekly`.
 - `meetup_cancel <npc>`: cancel a planned meetup. Cancelling today's meetup puts the villager's schedule back to normal.
 
 Place ids are `saloon`, `square`, `beach`, `lake`, `forest` and `museum`.
@@ -102,11 +114,12 @@ Place ids are `saloon`, `square`, `beach`, `lake`, `forest` and `museum`.
 - `MinLeadMinutes` (60): a same-day meetup must be at least this far off.
 - `WaitMinutes` (120): how long the villager waits.
 - `FriendshipReward` (80) and `MissedPenalty` (50): friendship gained for showing up and lost for not.
+- `StreakBonus` (10) and `MaxStreakBonus` (50): extra friendship for each week in a row a weekly meetup is kept, and the most it can add.
 - `TimeOptions` (900, 1200, 1500, 1800, 2000): the times in the menu.
 - `ExcludedNpcs` (Krobus, Dwarf, Sandy, Leo): villagers who cannot be asked.
 - `Places`: each has `Id`, `Name`, `Location`, `X`, `Y`, `Facing`, `OpenFrom`, `OpenTo` and `Outdoors`. Set `Outdoors` to true for a spot outside so bad weather applies to it.
 
-`TimeOptions`, `ExcludedNpcs` and `Places` are edited in `config.json`. Invalid or out-of-range values are corrected when the mod loads, and a bad `AskKey` falls back to `N`. The working ranges are 0 to 10 for `MinHearts`, 1 to 20 for `MaxActiveMeetups`, 0 to 28 for `MaxDaysAhead`, 0 to 1080 for `MinLeadMinutes`, 10 to 600 for `WaitMinutes`, and 0 to 1000 for `FriendshipReward` and `MissedPenalty`. Times must be on the game's ten-minute clock. Removing a place from `Places` also clears saved meetups planned for it when the save loads.
+`TimeOptions`, `ExcludedNpcs` and `Places` are edited in `config.json`. Invalid or out-of-range values are corrected when the mod loads, and a bad `AskKey` falls back to `N`. The working ranges are 0 to 10 for `MinHearts`, 1 to 20 for `MaxActiveMeetups`, 0 to 28 for `MaxDaysAhead`, 0 to 1080 for `MinLeadMinutes`, 10 to 600 for `WaitMinutes`, and 0 to 1000 for `FriendshipReward`, `MissedPenalty`, `StreakBonus` and `MaxStreakBonus`. Times must be on the game's ten-minute clock. Removing a place from `Places` also clears saved meetups planned for it when the save loads.
 
 ## Compatibility
 
@@ -125,7 +138,15 @@ SKIP_MOD_BUILD=1 scripts/gate.sh
 
 With Stardew Valley installed, `scripts/gate.sh` also builds the mod and packages `dist/npc-meetup.zip`. Building needs the .NET 6 SDK; the tests need .NET 8. The build finds the Steam install automatically, or reads `GamePath` from `stardewvalley.targets`.
 
-`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
+`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup, a kept weekly meetup plans the next week, a rained-off one carries on and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/npc-meetup/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
 
 ## Contributing
 

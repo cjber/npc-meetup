@@ -2,7 +2,7 @@
   "Name": "NPC Meetup",
   "Author": "cjber",
   "Version": "1.0.0",
-  "Description": "Ask a villager to meet you at a chosen place, day and time. They walk there and wait for you.",
+  "Description": "Ask a villager to meet you at a chosen place, day and time, once or every week. They walk there and wait for you.",
   "UniqueID": "cjber.NpcMeetup",
   "EntryDll": "NpcMeetup.dll",
   "MinimumApiVersion": "4.0.0",

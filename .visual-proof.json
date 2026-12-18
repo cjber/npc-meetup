@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "8a65b925d949c493d006c5c8e5927d3ebf5ac7ca2913585fd135fb14f5e52b76",
-  "source_commit": "fe2378add07b2b911a82f33647289acc1327fc37",
+  "input_digest": "b9a55665185dbb4a20b09357a9837a52d99969610580fb74064477d845cf6acb",
+  "digest_scheme": 3,
+  "source_commit": "c0dbf0a4f5f41adb0c44d5885fdf2338b3b33952",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T03:26:17Z"
+    "finished_at": "2026-12-18T20:38:56Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T03:26:39Z",
+    "reviewed_at": "2026-12-18T20:39:04Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Asking, choosing a place, accepting, refusing, the plans menu, reminders, both meeting places and settings are all shown."
+      "note": "Asking, choosing a place, choosing once or weekly, accepting, a weekly streak, refusing, the plans menu, reminders, both meeting places and settings are all shown."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/accepted.png",
       "kind": "capture",
-      "sha256": "81dfcf6269f6300ea04b82188d2c1728fd2738c0ae00a4075341c0fd221c2090",
+      "sha256": "5fc52bec220dce72fe35c9aa5e03904c14a324b8070132ae9f38e0c0d7bc2424",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Clint agrees to meet at the saloon at 12:00 pm, with both characters outside the saloon above the dialogue box."
+      "note": "Clint agrees to meet at the saloon at 12:00 pm and every week after that, both characters visible above the dialogue box."
     },
     {
       "path": "docs/screenshots/ask-menu.png",
       "kind": "capture",
-      "sha256": "943dfcd7844253191932a5a13188094953052351799d949c47f4d4410605e394",
+      "sha256": "44d1e52fba8d532310b97b257701b224f54220e823519653910544b300deae7c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The NPC Meetup page in Generic Mod Config Menu with default values, every row readable."
+      "note": "The NPC Meetup page in Generic Mod Config Menu with the default settings."
     },
     {
       "path": "docs/screenshots/meetup-saloon-evening.png",
       "kind": "capture",
-      "sha256": "c06ccf1990c1ac3f3383083b09c34c11b015512e4f316ad5f98ed880af82d2dd",
+      "sha256": "07d7f03d5dc05d2577a3090c3bebb955b439e18da23518288ad307b4d17b76d4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lead: Abigail and the player at the Stardrop Saloon with regulars around, and the waiting note readable at the bottom left."
+      "note": "Abigail waiting at the saloon with the player beside her in a crowded lit room."
     },
     {
       "path": "docs/screenshots/meetup-saloon.png",
       "kind": "capture",
-      "sha256": "c9ddf46330fc4ca98f218f1ce1b59dda2fbc22b754fccd727d9be1e9ad0d7db6",
+      "sha256": "2401a9b44440fefabf7ae182405869081b534757b0c5142744d7cf43841c4ad8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Clint greeting the player at the saloon at 12:10 pm, with his portrait and the dialogue."
+      "note": "Clint greets the player at the saloon at 12:00 pm, with nothing hidden behind the dialogue box."
     },
     {
       "path": "docs/screenshots/meetup-town-square.png",
       "kind": "capture",
-      "sha256": "a519ddb5360465df16de4d0c974db7c164f15261668a93bfd6915ccb3622b7f6",
+      "sha256": "341efa553c77a34f1bcda972611d5ff4709d805ccb7cbe1000d170d23d0e0d4a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Abigail and the player on the town square circle at 3:00 pm, with the waiting note."
+      "note": "Abigail waiting with the player on the town square circle at 3:00 pm, with the waiting note at the bottom left."
     },
     {
       "path": "docs/screenshots/morning-reminder.png",
       "kind": "capture",
-      "sha256": "281cacaa94247be4f337545bab2ea11a236e9732c15db9999f61d5c23650c2bf",
+      "sha256": "ea998451b30b88f75ad88724402bfc1a02ae2c8500cf9de5a6fee8583ae1cabb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two meetup reminders at day start inside the farmhouse, with the farmer clear of the notes and no black edges."
+      "note": "Two morning reminders for the planned meetups, readable in the farmhouse."
     },
     {
       "path": "docs/screenshots/plans-menu.png",
       "kind": "capture",
-      "sha256": "5748a9daafd608fcb3e0d872677150f4f29fd466de3f16172bf3c82ea63cfaed",
+      "sha256": "2747a20ff7143f07b5723e09daab1f268e19e961a281905d26e49965f9770e21",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The planned meetups menu listing Clint and Abigail, over the town square."
+      "note": "The plans menu lists Clint every week with a streak of 3 and Abigail at the town square."
     },
     {
       "path": "docs/screenshots/refused.png",
       "kind": "capture",
-      "sha256": "94c87302e12372602e0d91b5c3a00bc35ef54cad073741c8d995c8c10b0742bf",
+      "sha256": "f5ebd2c548c4592f26e0c09532d8fdc53f40405012c5c775d9cda0fe63abfaab",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -159,16 +160,57 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sam declines on the beach with his real line, both characters visible above the box."
+      "note": "Sam declines with a reason in a dialogue box, both characters visible."
+    },
+    {
+      "path": "docs/screenshots/weekly-menu.png",
+      "kind": "capture",
+      "sha256": "372c664ca4f75a7c23756e82187503329de9a961135455ee45d1390b3c5bdebc",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Abigail asks how often to meet, with once, every week and cancel choices, both characters visible above the menu."
+    },
+    {
+      "path": "docs/screenshots/weekly-streak.png",
+      "kind": "capture",
+      "sha256": "2bc68bf6c3ee88309a4e764654ea6cf84d41dcc72f728d43b0df86537b14050b",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Clint and the player in the saloon with the note '4 weeks in a row. +30 friendship.' readable at the bottom left, clear of the dialogue box."
     },
     {
       "path": "media/icon-400.png",
       "kind": "icon",
       "sha256": "e41d3fb71c0abea46f74201f9089e93ede78606bb79bc166abf71016efdfa9be",
       "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass",
+        "LOOK-9": "pass",
         "LOOK-10": "pass"
       },
-      "note": "A single pixel calendar with one highlighted day, readable at 64 px, with no text or frame."
+      "note": "A single pixel calendar with one highlighted day, readable at small sizes, with no text."
     }
   ]
 }
