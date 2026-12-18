@@ -26,7 +26,7 @@ GMCM="$CACHE/gmcm/GenericModConfigMenu"
 SHOTS="$CACHE/capture-shots"
 LOG="$CACHE/capture.log"
 FIFO="$CACHE/capture-stdin"
-SHOT_NAMES="meetup-saloon-evening meetup-town-square ask-menu accepted plans-menu morning-reminder meetup-saloon refused gmcm-settings"
+SHOT_NAMES="meetup-saloon-evening meetup-town-square ask-menu weekly-menu accepted plans-menu morning-reminder meetup-saloon weekly-streak refused gmcm-settings"
 
 if [ -d "$GAME_PATH/Mods/GenericModConfigMenu" ] && [ -f "$GAME_PATH/Mods/GenericModConfigMenu/GenericModConfigMenu.dll" ]; then
   rm -rf "$GMCM"
