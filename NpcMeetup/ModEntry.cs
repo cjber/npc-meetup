@@ -567,6 +567,13 @@ public sealed partial class ModEntry : Mod
 
     private void AskWhere(NPC npc)
     {
+        AskResult willing = MeetupRules.Willingness(this.config, npc.Name, Hearts(npc), this.meetups, Today);
+        if (willing != AskResult.Accepted)
+        {
+            this.Reply(npc, ReplyKey(willing), new { player = Game1.player.Name, hearts = this.config.MinHearts });
+            return;
+        }
+
         List<Response> choices = this.config.Places
             .Select(p => new Response(p.Id, p.Name))
             .Append(new Response("cancel", this.T("menu.cancel")))
@@ -632,10 +639,9 @@ public sealed partial class ModEntry : Mod
     /// <summary>Ask the villager, record the meetup if they agree, and return the outcome.</summary>
     private AskResult Request(NPC npc, string placeId, int offset, int time, bool showDialogue, bool weekly = false)
     {
-        int hearts = Game1.player.friendshipData.TryGetValue(npc.Name, out Friendship? f) ? f.Points / NPC.friendshipPointsPerHeartLevel : 0;
         int day = Today + offset;
         bool available = offset != 0 || !IsAway(npc);
-        AskResult result = MeetupRules.Evaluate(this.config, npc.Name, hearts, this.meetups, placeId, Today, day, time, Game1.timeOfDay, IsFestival, available, IsBadWeatherDay(day));
+        AskResult result = MeetupRules.Evaluate(this.config, npc.Name, Hearts(npc), this.meetups, placeId, Today, day, time, Game1.timeOfDay, IsFestival, available, IsBadWeatherDay(day));
 
         var meetup = new Meetup { Npc = npc.Name, PlaceId = placeId, Day = day, Time = time, Weekly = weekly };
         if (result == AskResult.Accepted)
@@ -652,11 +658,21 @@ public sealed partial class ModEntry : Mod
 
         if (showDialogue)
         {
-            string key = result == AskResult.Accepted ? (weekly ? "reply.accepted.weekly" : "reply.accepted") : "reply." + result.ToString().ToLowerInvariant();
-            npc.facePlayer(Game1.player);
-            Game1.DrawDialogue(new Dialogue(npc, null, this.T(key, new { place = this.Place(placeId)?.Name ?? placeId, when = this.When(meetup), player = Game1.player.Name, hearts = this.config.MinHearts })));
+            string key = result == AskResult.Accepted && weekly ? "reply.accepted.weekly" : ReplyKey(result);
+            this.Reply(npc, key, new { place = this.Place(placeId)?.Name ?? placeId, when = this.When(meetup), player = Game1.player.Name, hearts = this.config.MinHearts });
         }
         return result;
+    }
+
+    private static int Hearts(NPC npc) =>
+        Game1.player.friendshipData.TryGetValue(npc.Name, out Friendship? f) ? f.Points / NPC.friendshipPointsPerHeartLevel : 0;
+
+    private static string ReplyKey(AskResult result) => "reply." + result.ToString().ToLowerInvariant();
+
+    private void Reply(NPC npc, string key, object tokens)
+    {
+        npc.facePlayer(Game1.player);
+        Game1.DrawDialogue(new Dialogue(npc, null, this.T(key, tokens)));
     }
 
     /// <summary>Whether rain, a storm or snow is due on a day. Only today and tomorrow are known.</summary>

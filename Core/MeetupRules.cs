@@ -161,6 +161,20 @@ public static class MeetupRules
         return CancelReason.None;
     }
 
+    /// <summary>Why a villager turns down any meetup right now, or <see cref="AskResult.Accepted"/> when the place, day and time decide it.</summary>
+    public static AskResult Willingness(ModConfig config, string npc, int hearts, IEnumerable<Meetup> planned, int today)
+    {
+        if (config.ExcludedNpcs.Any(n => string.Equals(n, npc, StringComparison.OrdinalIgnoreCase)))
+            return AskResult.Excluded;
+        if (hearts < config.MinHearts)
+            return AskResult.NotEnoughHearts;
+
+        List<Meetup> upcoming = Upcoming(planned, today);
+        if (upcoming.Any(m => string.Equals(m.Npc, npc, StringComparison.OrdinalIgnoreCase)))
+            return AskResult.AlreadyPlanned;
+        return upcoming.Count >= config.MaxActiveMeetups ? AskResult.TooManyMeetups : AskResult.Accepted;
+    }
+
     /// <summary>Decide whether a villager agrees to meet.</summary>
     public static AskResult Evaluate(
         ModConfig config,
@@ -176,16 +190,9 @@ public static class MeetupRules
         bool npcAvailable = true,
         bool badWeather = false)
     {
-        if (config.ExcludedNpcs.Any(n => string.Equals(n, npc, StringComparison.OrdinalIgnoreCase)))
-            return AskResult.Excluded;
-        if (hearts < config.MinHearts)
-            return AskResult.NotEnoughHearts;
-
-        List<Meetup> upcoming = Upcoming(planned, today);
-        if (upcoming.Any(m => string.Equals(m.Npc, npc, StringComparison.OrdinalIgnoreCase)))
-            return AskResult.AlreadyPlanned;
-        if (upcoming.Count >= config.MaxActiveMeetups)
-            return AskResult.TooManyMeetups;
+        AskResult willing = Willingness(config, npc, hearts, planned, today);
+        if (willing != AskResult.Accepted)
+            return willing;
 
         MeetingPlace? place = config.Places.FirstOrDefault(p => p.Id == placeId);
         if (place == null)
