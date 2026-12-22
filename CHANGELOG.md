@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Pressing the ask key next to a villager who cannot agree (too few hearts, plans already made, too many plans, or excluded) now says so at once instead of after four menus.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

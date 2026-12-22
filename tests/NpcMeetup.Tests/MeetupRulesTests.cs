@@ -92,6 +92,16 @@ public class MeetupRulesTests
     }
 
     [Fact]
+    public void WillingnessNeedsNoPlaceDayOrTime()
+    {
+        List<Meetup> planned = new() { new Meetup { Npc = "Clint", PlaceId = "saloon", Day = 11, Time = 1500 } };
+        Assert.Equal(AskResult.Excluded, MeetupRules.Willingness(Config, "Krobus", 4, planned, 10));
+        Assert.Equal(AskResult.NotEnoughHearts, MeetupRules.Willingness(Config, "Emily", 1, planned, 10));
+        Assert.Equal(AskResult.AlreadyPlanned, MeetupRules.Willingness(Config, "Clint", 4, planned, 10));
+        Assert.Equal(AskResult.Accepted, MeetupRules.Willingness(Config, "Emily", 4, planned, 10));
+    }
+
+    [Fact]
     public void UnknownPlaceIsRejected() => Assert.Equal(AskResult.UnknownPlace, Ask(place: "moon"));
 
     [Fact]

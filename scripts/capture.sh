@@ -56,6 +56,9 @@ fi
 rm -rf "$MODS" "$DATA" "$SHOTS"
 mkdir -p "$MODS/NpcMeetup" "$MODS/NpcMeetupCapture" "$MODS/GenericModConfigMenu" \
   "$DATA/StardewValley" "$SHOTS"
+# Use borderless mode so the game renders at the Xvfb window size instead of the 1280x720 default.
+printf '<StartupPreferences><windowMode>1</windowMode></StartupPreferences>\n' \
+  > "$DATA/StardewValley/startup_preferences"
 cp NpcMeetup/bin/Release/net6.0/NpcMeetup.dll NpcMeetup/manifest.json "$MODS/NpcMeetup/"
 cp -a NpcMeetup/i18n "$MODS/NpcMeetup/"
 cp tests/capture/NpcMeetup.Capture/bin/Release/net6.0/NpcMeetupCapture.dll \
