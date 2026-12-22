@@ -56,6 +56,9 @@ fi
 rm -rf "$MODS" "$DATA" "$SHOTS"
 mkdir -p "$MODS/NpcMeetup" "$MODS/NpcMeetupCapture" "$MODS/GenericModConfigMenu" \
   "$DATA/StardewValley" "$SHOTS"
+# Use borderless mode so the game renders at the Xvfb window size instead of the 1280x720 default.
+printf '<StartupPreferences><windowMode>1</windowMode></StartupPreferences>\n' \
+  > "$DATA/StardewValley/startup_preferences"
 cp NpcMeetup/bin/Release/net6.0/NpcMeetup.dll NpcMeetup/manifest.json "$MODS/NpcMeetup/"
 cp -a NpcMeetup/i18n "$MODS/NpcMeetup/"
 cp tests/capture/NpcMeetup.Capture/bin/Release/net6.0/NpcMeetupCapture.dll \
@@ -104,18 +107,9 @@ sleep 2
 xdotool mousemove 400 2 2>/dev/null || true
 sleep 1
 
-resized=""
 for _ in $(seq 1 240); do
   if grep -q "capture complete" "$LOG" 2>/dev/null; then break; fi
   if ! kill -0 "$pid" 2>/dev/null; then break; fi
-  # A resize sent before the game listens for it is lost, and asking for the same size again is a
-  # no-op, so change the size and back once the game is running.
-  if [ -z "$resized" ] && grep -q "creating a new world" "$LOG" 2>/dev/null; then
-    xdotool windowsize "$win" 1599 900 2>/dev/null || true
-    sleep 1
-    xdotool windowsize "$win" 1600 900 2>/dev/null || true
-    resized=1
-  fi
   sleep 1
 done
 
