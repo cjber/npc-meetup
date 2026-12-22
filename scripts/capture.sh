@@ -107,6 +107,8 @@ sleep 1
 for _ in $(seq 1 240); do
   if grep -q "capture complete" "$LOG" 2>/dev/null; then break; fi
   if ! kill -0 "$pid" 2>/dev/null; then break; fi
+  # The game applies its own window size while it starts, which can undo the resize above.
+  xdotool windowsize "$win" 1600 900 2>/dev/null || true
   sleep 1
 done
 
