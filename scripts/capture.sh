@@ -104,11 +104,18 @@ sleep 2
 xdotool mousemove 400 2 2>/dev/null || true
 sleep 1
 
+resized=""
 for _ in $(seq 1 240); do
   if grep -q "capture complete" "$LOG" 2>/dev/null; then break; fi
   if ! kill -0 "$pid" 2>/dev/null; then break; fi
-  # The game applies its own window size while it starts, which can undo the resize above.
-  xdotool windowsize "$win" 1600 900 2>/dev/null || true
+  # A resize sent before the game listens for it is lost, and asking for the same size again is a
+  # no-op, so change the size and back once the game is running.
+  if [ -z "$resized" ] && grep -q "creating a new world" "$LOG" 2>/dev/null; then
+    xdotool windowsize "$win" 1599 900 2>/dev/null || true
+    sleep 1
+    xdotool windowsize "$win" 1600 900 2>/dev/null || true
+    resized=1
+  fi
   sleep 1
 done
 
