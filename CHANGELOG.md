@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Villagers meeting at the same place at overlapping times wait side by side instead of on one tile, and the one under the cursor is the one you meet.
+
+### Fixed
+
 - Pressing the ask key next to a villager who cannot agree (too few hearts, plans already made, too many plans, or excluded) now says so at once instead of after four menus.
 
 ## [1.1.0] - 2026-12-18

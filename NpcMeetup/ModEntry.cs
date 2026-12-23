@@ -31,6 +31,9 @@ public sealed partial class ModEntry : Mod
     /// <summary>Meetups today that already told the player their villager is waiting.</summary>
     private readonly HashSet<Meetup> announced = new();
 
+    /// <summary>The tile each of today's villagers waits on, so two meetups at one place don't stack them.</summary>
+    private readonly Dictionary<Meetup, Point> spots = new();
+
     private sealed class AppliedSchedule
     {
         public ScheduleOverlay<SchedulePathDescription> Overlay { get; init; } = new();
@@ -143,6 +146,7 @@ public sealed partial class ModEntry : Mod
         this.warpBack.Clear();
         this.applied.Clear();
         this.announced.Clear();
+        this.spots.Clear();
         this.pendingQuestion = null;
     }
 
@@ -159,6 +163,7 @@ public sealed partial class ModEntry : Mod
         this.warpBack.Clear();
         this.applied.Clear();
         this.announced.Clear();
+        this.spots.Clear();
         if (!this.config.Enabled || !Context.IsMainPlayer)
             return;
 
@@ -237,9 +242,25 @@ public sealed partial class ModEntry : Mod
         npc.controller = null;
         npc.temporaryController = null;
         npc.queuedSchedulePaths.RemoveAll(p => p.time <= m.Time);
-        Game1.warpCharacter(npc, place.Location, new Point(place.X, place.Y));
+        Point spot = this.SpotFor(m, place);
+        Game1.warpCharacter(npc, place.Location, spot);
         npc.faceDirection(place.Facing);
-        this.Monitor.Log($"Moved {m.Npc} to {place.Location} {place.X},{place.Y} for the meetup.", LogLevel.Trace);
+        this.Monitor.Log($"Moved {m.Npc} to {place.Location} {spot.X},{spot.Y} for the meetup.", LogLevel.Trace);
+    }
+
+    /// <summary>The place's own tile, or one beside it when an overlapping meetup already has that.</summary>
+    private Point SpotFor(Meetup m, MeetingPlace place)
+    {
+        if (this.spots.TryGetValue(m, out Point spot))
+            return spot;
+        HashSet<(int, int)> taken = this.spots
+            .Where(s => this.meetups.Contains(s.Key) && s.Key.PlaceId == m.PlaceId && MeetupRules.Overlaps(s.Key.Time, m.Time, this.config.WaitMinutes))
+            .Select(s => (s.Value.X, s.Value.Y))
+            .ToHashSet();
+        GameLocation? location = Game1.getLocationFromName(place.Location);
+        (int x, int y) = MeetupRules.FreeSpot(place.X, place.Y, tile => !taken.Contains(tile)
+            && (tile == (place.X, place.Y) || location?.isTilePassable(new Vector2(tile.X, tile.Y)) == true));
+        return this.spots[m] = new Point(x, y);
     }
 
     private bool IsAtPlace(NPC npc, MeetingPlace place) =>
@@ -325,7 +346,8 @@ public sealed partial class ModEntry : Mod
         Dictionary<int, SchedulePathDescription> schedule = npc.Schedule ?? new();
         List<ScheduleStop> stops = schedule.Select(kv => new ScheduleStop(kv.Key, kv.Value.targetLocationName, kv.Value.targetTile.X, kv.Value.targetTile.Y)).ToList();
         var start = new ScheduleStop(0, npc.currentLocation.Name, npc.TilePoint.X, npc.TilePoint.Y);
-        var spot = new ScheduleStop(0, meetingPlace.Location, meetingPlace.X, meetingPlace.Y);
+        Point tile = this.SpotFor(m, meetingPlace);
+        var spot = new ScheduleStop(0, meetingPlace.Location, tile.X, tile.Y);
         int meetEnd = MeetupRules.EndTime(m.Time, this.config.WaitMinutes);
         int earliest = MeetupRules.EarliestDepart(isToday, Game1.timeOfDay);
 
@@ -387,7 +409,7 @@ public sealed partial class ModEntry : Mod
         npc.followSchedule = true;
         npc.ignoreScheduleToday = false;
 
-        this.Monitor.Log($"{m.Npc} leaves {plan.DepartFrom.Location} at {depart} ({go.route.Count} tiles) to meet at {meetingPlace.Location} {meetingPlace.X},{meetingPlace.Y} at {m.Time}, then heads to {plan.ReturnTo.Location} at {meetEnd}.", LogLevel.Trace);
+        this.Monitor.Log($"{m.Npc} leaves {plan.DepartFrom.Location} at {depart} ({go.route.Count} tiles) to meet at {meetingPlace.Location} {tile.X},{tile.Y} at {m.Time}, then heads to {plan.ReturnTo.Location} at {meetEnd}.", LogLevel.Trace);
         return true;
     }
 
@@ -449,7 +471,11 @@ public sealed partial class ModEntry : Mod
         if (!Context.IsMainPlayer)
             return false;
         Vector2 grab = e.Cursor.GrabTile;
-        foreach (Meetup m in this.meetups.Where(m => MeetupRules.InMeetingWindow(m, Today, Game1.timeOfDay, this.config.WaitMinutes)).ToList())
+        // Villagers waiting side by side are both within reach, so the one under the cursor comes first.
+        foreach (Meetup m in this.meetups
+            .Where(m => MeetupRules.InMeetingWindow(m, Today, Game1.timeOfDay, this.config.WaitMinutes))
+            .OrderBy(m => Game1.getCharacterFromName(m.Npc) is { } n ? Vector2.Distance(n.Tile, grab) : float.MaxValue)
+            .ToList())
         {
             NPC? npc = Game1.getCharacterFromName(m.Npc);
             MeetingPlace? place = this.Place(m.PlaceId);
