@@ -113,9 +113,9 @@ public static class MeetupRules
     /// <summary>The first schedule slot the game can still run: the next ten-minute tick today, or the start of a later day.</summary>
     public static int EarliestDepart(bool isToday, int now) => isToday ? AddMinutes(now, 10) : DayStart + 10;
 
-    /// <summary>Whether two villagers meeting at these times would be waiting at the same moment.</summary>
+    /// <summary>Whether two villagers meeting at these times could be at the spot together; one can arrive up to an hour early.</summary>
     public static bool Overlaps(int first, int second, int waitMinutes) =>
-        first <= EndTime(second, waitMinutes) && second <= EndTime(first, waitMinutes);
+        AddMinutes(first, -60) < EndTime(second, waitMinutes) && AddMinutes(second, -60) < EndTime(first, waitMinutes);
 
     private static readonly (int X, int Y)[] SpotOffsets = { (0, 0), (1, 0), (-1, 0), (2, 0), (-2, 0), (0, 1), (1, 1), (-1, 1) };
 

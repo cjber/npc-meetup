@@ -279,5 +279,7 @@ public class MeetupRulesTests
 
         Assert.True(MeetupRules.Overlaps(1200, 1400, 120));
         Assert.False(MeetupRules.Overlaps(1200, 1500, 120));
+        // The later villager is at the spot before the earlier one has left.
+        Assert.True(MeetupRules.Overlaps(1800, 2000, 90));
     }
 }

@@ -471,19 +471,24 @@ public sealed partial class ModEntry : Mod
         if (!Context.IsMainPlayer)
             return false;
         Vector2 grab = e.Cursor.GrabTile;
-        // Villagers waiting side by side are both within reach, so the sprite nearest the cursor comes first.
+        // A click on a villager means that one, even when a waiting neighbour is also in reach.
+        NPC? pointed = e.Button is SButton.MouseLeft or SButton.MouseRight
+            ? Game1.currentLocation.characters
+                .Where(n => n.IsVillager && (Vector2.Distance(n.Tile, grab) <= 1f || n.GetBoundingBox().Contains((int)e.Cursor.AbsolutePixels.X, (int)e.Cursor.AbsolutePixels.Y)))
+                .MinBy(n => Vector2.Distance(n.Position + new Vector2(32f, 0f), e.Cursor.AbsolutePixels))
+            : null;
+        Vector2 front = Game1.player.GetGrabTile();
         foreach (Meetup m in this.meetups
             .Where(m => MeetupRules.InMeetingWindow(m, Today, Game1.timeOfDay, this.config.WaitMinutes))
-            .OrderBy(m => Game1.getCharacterFromName(m.Npc) is { } n ? Vector2.Distance(n.Position + new Vector2(32f, 0f), e.Cursor.AbsolutePixels) : float.MaxValue)
+            .OrderBy(m => Game1.getCharacterFromName(m.Npc) is { } n ? Vector2.Distance(n.Tile, front) : float.MaxValue)
             .ToList())
         {
             NPC? npc = Game1.getCharacterFromName(m.Npc);
             MeetingPlace? place = this.Place(m.PlaceId);
-            if (npc == null || place == null || npc.currentLocation != Game1.currentLocation || !this.IsAtPlace(npc, place))
+            if (npc == null || place == null || npc.currentLocation != Game1.currentLocation || !this.IsAtPlace(npc, place) || (pointed != null && pointed != npc))
                 continue;
-            bool clicked = Vector2.Distance(npc.Tile, grab) <= 1f || npc.GetBoundingBox().Contains((int)e.Cursor.AbsolutePixels.X, (int)e.Cursor.AbsolutePixels.Y);
             bool near = Vector2.Distance(npc.Tile, Game1.player.Tile) <= 2f;
-            if (!near || !(clicked || Vector2.Distance(npc.Tile, Game1.player.GetGrabTile()) <= 1f))
+            if (!near || !(pointed == npc || Vector2.Distance(npc.Tile, front) <= 1f))
                 continue;
 
             this.Helper.Input.Suppress(e.Button);
