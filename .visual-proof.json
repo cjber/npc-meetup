@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "53e36b9489156a5ed0b6cc1fe96ec8d4f5af392e9a2bc388b96e79034325ed8a",
+  "input_digest": "8d77a5ec73f3417dc9baf11ee5473e775b4ee89806a31006d51f4225779ea045",
   "digest_scheme": 3,
-  "source_commit": "7def7e2857f8faca76d8d5882a3facc6f162291f",
+  "source_commit": "f996e318dee439193812ca5400d9a468dd03bd8f",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-22T20:47:25Z"
+    "finished_at": "2026-12-23T01:52:00Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T20:47:42Z",
+    "reviewed_at": "2026-12-23T01:52:11Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows asking, weekly choice, plans, refusal, reminders, three arrivals, the streak and settings."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/accepted.png",
       "kind": "capture",
-      "sha256": "84b5bdebe033f02bed9254758b02a03f63831aeba90db374efe4868abb04d12d",
+      "sha256": "8d03536f97807c4813d0627fb5c9b1b56cf89c074c9b3252a27990aed59f254e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/ask-menu.png",
       "kind": "capture",
-      "sha256": "8fdf440d87f0ac7505b2f51846c0450229605c324d23fd941a3672bbc6198ac2",
+      "sha256": "3c6993800cb370c82fc07bb7cc6cf62927c759e3733d7b9842dab5cf356ab6c9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "548c90b84109621964094d33e2a8c2e71ed2d91f1f7b27abff94df098c291aac",
+      "sha256": "3944c4b2aff1c4ae8cde5fbea743634e45f86c6ad02ff1febd6d678cfc2a6728",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/meetup-saloon.png",
       "kind": "capture",
-      "sha256": "6319a6f491107c1e95e8c215e0042a9e6a7f113e40133cef203d09f4a2164dec",
+      "sha256": "fec2c03c980bf39e5cb50f44471f4d1b82609dd01dafe15111801ce2345cbb10",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/meetup-town-square.png",
       "kind": "capture",
-      "sha256": "b00edfda6d67e96be7c9a3c4cd50616a45dc8543a54e7ddf848dd3a0fc1b156c",
+      "sha256": "f559921ed91486f023e99dbfecdc710d5636e83e7152c7f7cd4e5122ce167cc8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/morning-reminder.png",
       "kind": "capture",
-      "sha256": "d0f3dc4f785130cfa94fc244f5fcab47ca3b04d2b6a202ec612051d13479aa38",
+      "sha256": "47b72d345ecebf8279bf55515a43e1c43af4fc8d73ddef24311f0d3f35c0faab",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/plans-menu.png",
       "kind": "capture",
-      "sha256": "49b7c9df4a578571edecd4aee2044e6b70dd1b81c38d2f3d70e052ca1c6d306d",
+      "sha256": "3b090899a81ad0f295560561b3ff7448d82bbc2c717073e6ec8165922f083253",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/refused.png",
       "kind": "capture",
-      "sha256": "796515810e7e2951a1b05bf6489eb4d316e17fdcfad72c984fef173ff676dcbd",
+      "sha256": "2a5440ca650aa70e41a40988b411a2d86510c90f357ca215e98b3a4ea00fdab5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/weekly-menu.png",
       "kind": "capture",
-      "sha256": "42f2a713c3d1a95aee2d8a7448c06fae046b201a0e047b04c947177b1b4861c3",
+      "sha256": "1ebb79bb8f9274724e35c8cb8fff10d9df02e596d8c34b33ceb2b4f3f3676681",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/weekly-streak.png",
       "kind": "capture",
-      "sha256": "11cb808dd941484cb1d96ab8db73df9b7616650b5db370bf67e94266fb3d538a",
+      "sha256": "fa7947ae6d96258e9da800dcce6be8c5f0808e48d40908f39a104bd0bbccf986",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

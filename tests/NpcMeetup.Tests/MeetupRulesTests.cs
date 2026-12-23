@@ -269,4 +269,17 @@ public class MeetupRulesTests
         Assert.Equal(Home, plan.DepartFrom);
         Assert.Equal(Home, plan.ReturnTo);
     }
+
+    [Fact]
+    public void OverlappingMeetupsAtOnePlaceGetSeparateTiles()
+    {
+        HashSet<(int, int)> taken = new();
+        for (int i = 0; i < 3; i++)
+            Assert.True(taken.Add(MeetupRules.FreeSpot(28, 67, t => !taken.Contains(t))));
+
+        Assert.True(MeetupRules.Overlaps(1200, 1400, 120));
+        Assert.False(MeetupRules.Overlaps(1200, 1500, 120));
+        // The later villager is at the spot before the earlier one has left.
+        Assert.True(MeetupRules.Overlaps(1800, 2000, 90));
+    }
 }

@@ -113,6 +113,16 @@ public static class MeetupRules
     /// <summary>The first schedule slot the game can still run: the next ten-minute tick today, or the start of a later day.</summary>
     public static int EarliestDepart(bool isToday, int now) => isToday ? AddMinutes(now, 10) : DayStart + 10;
 
+    /// <summary>Whether two villagers meeting at these times could be at the spot together; one can arrive up to an hour early.</summary>
+    public static bool Overlaps(int first, int second, int waitMinutes) =>
+        AddMinutes(first, -60) < EndTime(second, waitMinutes) && AddMinutes(second, -60) < EndTime(first, waitMinutes);
+
+    private static readonly (int X, int Y)[] SpotOffsets = { (0, 0), (1, 0), (-1, 0), (2, 0), (-2, 0), (0, 1), (1, 1), (-1, 1) };
+
+    /// <summary>The first free tile at or beside a meeting spot, or the spot itself when none is.</summary>
+    public static (int X, int Y) FreeSpot(int x, int y, Func<(int X, int Y), bool> isFree) =>
+        SpotOffsets.Select(o => (X: x + o.X, Y: y + o.Y)).Where(isFree).DefaultIfEmpty((x, y)).First();
+
     public static bool IsOpen(MeetingPlace place, int time) => time >= place.OpenFrom && time < place.OpenTo;
 
     /// <summary>Meeting times the player can pick for a place on a day.</summary>
