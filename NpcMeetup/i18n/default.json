@@ -71,5 +71,6 @@
   "hud.cancelled.placemissing": "Your meetup with {{npc}} was cancelled because {{place}} is no longer a meeting place.",
   "hud.cancelled.npcmissing": "Your meetup with {{npc}} was cancelled because they aren't around today.",
   "hud.cancelled.festival": "Your meetup with {{npc}} at {{place}} was cancelled for the festival.",
-  "hud.host-only": "Only the host can plan meetups."
+  "hud.host-only": "Only the host can plan meetups.",
+  "hud.noplans.farmhand": "No meetups planned. Only the host can plan them."
 }

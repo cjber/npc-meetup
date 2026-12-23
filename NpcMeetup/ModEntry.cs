@@ -552,7 +552,7 @@ public sealed partial class ModEntry : Mod
         List<Meetup> plans = MeetupRules.Upcoming(this.meetups, Today);
         if (plans.Count == 0)
         {
-            this.ShowHud("hud.noplans", new Dictionary<string, string> { ["key"] = this.config.AskKey }, error: false);
+            this.ShowHud(Context.IsMainPlayer ? "hud.noplans" : "hud.noplans.farmhand", new Dictionary<string, string> { ["key"] = this.config.AskKey }, error: false);
             return;
         }
         List<Response> choices = plans
