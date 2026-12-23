@@ -471,10 +471,10 @@ public sealed partial class ModEntry : Mod
         if (!Context.IsMainPlayer)
             return false;
         Vector2 grab = e.Cursor.GrabTile;
-        // Villagers waiting side by side are both within reach, so the one under the cursor comes first.
+        // Villagers waiting side by side are both within reach, so the sprite nearest the cursor comes first.
         foreach (Meetup m in this.meetups
             .Where(m => MeetupRules.InMeetingWindow(m, Today, Game1.timeOfDay, this.config.WaitMinutes))
-            .OrderBy(m => Game1.getCharacterFromName(m.Npc) is { } n ? Vector2.Distance(n.Tile, grab) : float.MaxValue)
+            .OrderBy(m => Game1.getCharacterFromName(m.Npc) is { } n ? Vector2.Distance(n.Position + new Vector2(32f, 0f), e.Cursor.AbsolutePixels) : float.MaxValue)
             .ToList())
         {
             NPC? npc = Game1.getCharacterFromName(m.Npc);
