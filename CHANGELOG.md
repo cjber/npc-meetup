@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
 ### Fixed
 
 - Villagers meeting at the same place at overlapping times wait side by side instead of on one tile, and the one under the cursor is the one you meet.
