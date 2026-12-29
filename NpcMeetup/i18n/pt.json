@@ -56,7 +56,7 @@
   "reply.unknownplace": "Onde fica isso?",
   "reply.badweather": "Parece que vai fazer tempo ruim. Que tal um lugar coberto?",
   "reply.unavailable": "Desculpe, hoje não consigo sair.",
-  "meet.ontime": "Ei, você veio! {{place}} é um ótimo lugar pra gente passar um tempinho junto.",
+  "meet.ontime": "Ei, você veio! A gente escolheu bem o ponto de encontro: {{place}}. Que bom passar um tempinho aqui com você!",
   "meet.late": "Aí está você! Já estava achando que tinha esquecido. Que bom que veio.",
   "hud.reminder": "Encontro hoje com {{npc}}: {{place}}, {{time}}.",
   "hud.waiting": "{{npc}} está esperando você. Local: {{place}}.",

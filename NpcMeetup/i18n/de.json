@@ -56,7 +56,7 @@
   "reply.unknownplace": "Wo ist das denn?",
   "reply.badweather": "Das Wetter soll schlecht werden. Gehen wir lieber irgendwo rein?",
   "reply.unavailable": "Tut mir leid, heute kann ich nicht weg.",
-  "meet.ontime": "Hey, da bist du ja! {{place}} ist ein schöner Ort, um ein bisschen zusammen abzuhängen.",
+  "meet.ontime": "Hey, da bist du ja! Schön hier: {{place}}. Genau richtig, um ein bisschen zusammen abzuhängen.",
   "meet.late": "Da bist du ja! Ich dachte schon, du hättest es vergessen. Schön, dass du da bist.",
   "hud.reminder": "Treffen heute mit {{npc}}: {{place}}, {{time}}",
   "hud.waiting": "{{npc}} wartet auf dich. Treffpunkt: {{place}}.",

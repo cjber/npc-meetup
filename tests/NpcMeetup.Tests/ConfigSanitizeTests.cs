@@ -8,12 +8,25 @@ using Xunit;
 
 public class ConfigSanitizeTests
 {
+    private static Dictionary<string, string> Read(string locale) => JsonSerializer.Deserialize<Dictionary<string, string>>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "i18n", locale + ".json")))!;
+
+    [Theory]
+    [InlineData("de", "Schön hier: Stadtplatz.")]
+    [InlineData("fr", "rendez-vous : Place centrale.")]
+    [InlineData("it", "incontro: Piazza del paese.")]
+    [InlineData("pt", "encontro: Praça da Cidade.")]
+    public void OnTimeGreetingUsesThePlaceAsAStandaloneName(string locale, string expected)
+    {
+        var translations = Read(locale);
+        var square = ModConfig.DefaultPlaces().Single(place => place.Id == "square");
+        string name = square.DisplayName(key => translations[key]);
+        Assert.Contains(expected, translations["meet.ontime"].Replace("{{place}}", name));
+    }
+
     [Fact]
     public void NewConfigStoresEnglishPlaceNamesAndDisplaysTheSelectedLanguage()
     {
-        static Dictionary<string, string> Read(string locale) => JsonSerializer.Deserialize<Dictionary<string, string>>(
-            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "i18n", locale + ".json")))!;
-
         var english = Read("default");
         var spanish = Read("es");
         var config = JsonSerializer.Deserialize<ModConfig>(JsonSerializer.Serialize(new ModConfig()))!;

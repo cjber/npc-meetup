@@ -447,8 +447,7 @@ public sealed class CaptureMod : Mod
     {
         object next = this.RequireMeetup("Clint");
         int weeks = (int)next.GetType().GetProperty("Streak")!.GetValue(next)!;
-        var tokens = new Dictionary<string, string> { ["npc"] = "Clint", ["weeks"] = weeks.ToString(), ["bonus"] = ((weeks - 1) * 10).ToString() };
-        this.CallMod("Notify", "hud.streak", tokens, false);
+        this.CallMod("Notify", "hud.streak", next, false, (weeks - 1) * 10);
     }
 
     private void SetStreak(string npcName, int streak)

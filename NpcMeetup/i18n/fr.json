@@ -56,7 +56,7 @@
   "reply.unknownplace": "C’est où, ça ?",
   "reply.badweather": "Il va faire mauvais, je crois. On se retrouve à l’intérieur ?",
   "reply.unavailable": "Pardon, je ne peux pas me libérer aujourd’hui.",
-  "meet.ontime": "Ah, te voilà ! {{place}}, c’est le coin idéal pour passer un moment ensemble.",
+  "meet.ontime": "Ah, te voilà ! On a bien choisi notre lieu de rendez-vous : {{place}}. Ça fait plaisir de passer un moment ensemble !",
   "meet.late": "Te voilà ! Je commençais à croire que tu avais oublié. Ça me fait plaisir de te voir.",
   "hud.reminder": "Rendez-vous aujourd’hui avec {{npc}} : {{place}}, {{time}}.",
   "hud.waiting": "{{npc}} t’attend. Lieu : {{place}}.",
