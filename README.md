@@ -75,7 +75,7 @@ Talk to them at the spot for +80 friendship. Arriving after the start time still
 
 ![Clint waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon.png)
 
-*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
+*Clint greeting you at the Stardrop Saloon at noon as the meetup starts.*
 
 ### Missing it
 

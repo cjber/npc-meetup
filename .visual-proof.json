@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "2d94ada15b48b873bc69f1470ddb268aa9fc82ea9c1afe4b2d8323bd2d9bd054",
+  "input_digest": "0c51d311659feb77d0c3bfde3adcf1b3b25d57d987cc6cf19e714359194b9d80",
   "digest_scheme": 4,
-  "source_commit": "f996e318dee439193812ca5400d9a468dd03bd8f",
+  "source_commit": "7ce413b2a7639deb091488dc63269a222d860e46",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-23T01:52:00Z"
+    "finished_at": "2026-12-29T22:38:23Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T01:52:11Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-29T22:39:00Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows asking, weekly choice, plans, refusal, reminders, three arrivals, the streak and settings."
+      "note": "Twelve scenes cover arranging and cancelling, reminders, refusal, weekly plans and streaks, arriving and missing a meeting, and configuration."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/accepted.png",
       "kind": "capture",
-      "sha256": "8d03536f97807c4813d0627fb5c9b1b56cf89c074c9b3252a27990aed59f254e",
+      "sha256": "a70fd13e5edf776315569e6b4781504f5a349f64f43e897c56ad6edd56e56eb1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Clint agrees to meet at the saloon at noon and weekly, both characters above the dialogue box."
+      "note": "The acceptance confirms noon and weekly recurrence."
     },
     {
       "path": "docs/screenshots/ask-menu.png",
       "kind": "capture",
-      "sha256": "3c6993800cb370c82fc07bb7cc6cf62927c759e3733d7b9842dab5cf356ab6c9",
+      "sha256": "958408d22ed6f3c050f963465e32b0a22514e96111413fe08201bfa757759bfc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Six places and Never mind, characters above the menu."
+      "note": "All six places and Never mind fit the dialogue."
     },
     {
       "path": "docs/screenshots/gmcm-settings.png",
       "kind": "capture",
-      "sha256": "3944c4b2aff1c4ae8cde5fbea743634e45f86c6ad02ff1febd6d678cfc2a6728",
+      "sha256": "4a4e79a3b1334681325c255179d5d94fe2a78caccfea26690fa5dce136596319",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The settings page with its Save row fully in frame."
+      "note": "The settings and defaults are readable."
     },
     {
       "path": "docs/screenshots/meetup-saloon-evening.png",
       "kind": "capture",
-      "sha256": "c06ccf1990c1ac3f3383083b09c34c11b015512e4f316ad5f98ed880af82d2dd",
+      "sha256": "e9d069e9650d9191732aa23e4f225ddfa8ee7cccbdeeaa6dad22c0984ef67964",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Abigail beside the player in the evening saloon with the waiting note."
+      "note": "The warmer lighting and larger characters make the evening meeting the clearest lead."
     },
     {
       "path": "docs/screenshots/meetup-saloon.png",
       "kind": "capture",
-      "sha256": "fec2c03c980bf39e5cb50f44471f4d1b82609dd01dafe15111801ce2345cbb10",
+      "sha256": "2b46fd7ad4d708624aa683547ab51b1ab734f3a686a3ac3a14320446d1e807e2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Clint greets the player at noon, full dialogue and name plate in frame."
+      "note": "Clint greets the player at noon in the saloon."
     },
     {
       "path": "docs/screenshots/meetup-town-square.png",
       "kind": "capture",
-      "sha256": "f559921ed91486f023e99dbfecdc710d5636e83e7152c7f7cd4e5122ce167cc8",
+      "sha256": "b8a58855dc3e72819cb822000657c25658bc529e397ea5253a43509370a13e4e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Abigail and the player on the square with the waiting note."
+      "note": "Abigail waits at the square at 3 pm."
+    },
+    {
+      "path": "docs/screenshots/missed-meetup.png",
+      "kind": "capture",
+      "sha256": "6759876dcaa76210ca503a3751f27391d69fe852db2633a25519ff6173aabcb1",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "At 5 pm the notification says Abigail waited at the town square but the player never came."
     },
     {
       "path": "docs/screenshots/morning-reminder.png",
       "kind": "capture",
-      "sha256": "47b72d345ecebf8279bf55515a43e1c43af4fc8d73ddef24311f0d3f35c0faab",
+      "sha256": "84f81b3ddc4a83aedba74ac5c0f4a9fe52e9fbfd9ac96904cbb94c7837274a50",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two morning reminders readable in the farmhouse."
+      "note": "Both reminders fit without clipping."
     },
     {
       "path": "docs/screenshots/plans-menu.png",
       "kind": "capture",
-      "sha256": "3b090899a81ad0f295560561b3ff7448d82bbc2c717073e6ec8165922f083253",
+      "sha256": "763011e2b7970da83a2102a29d125860819dc55e45b58eef9bddda04b85ff06b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Both plans listed with streak, Never mind in frame."
+      "note": "Cancellation, Clint\u2019s three-week streak and Abigail at 3 pm are legible."
     },
     {
       "path": "docs/screenshots/refused.png",
       "kind": "capture",
-      "sha256": "2a5440ca650aa70e41a40988b411a2d86510c90f357ca215e98b3a4ea00fdab5",
+      "sha256": "0b44d5b24c30dca261d462f217d8701d969838f4763281e66109ccf26bfcbb8b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sam declines with a reason, name plate in frame."
+      "note": "Sam\u2019s refusal and reason are legible."
     },
     {
       "path": "docs/screenshots/weekly-menu.png",
       "kind": "capture",
-      "sha256": "1ebb79bb8f9274724e35c8cb8fff10d9df02e596d8c34b33ceb2b4f3f3676681",
+      "sha256": "62f7ad1a236fa08ceaba638b39f9a2a78cd0d65c60742998dedd5adea1a42962",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Once, every week and cancel choices all in frame."
+      "note": "Both weekly choices fit."
     },
     {
       "path": "docs/screenshots/weekly-streak.png",
       "kind": "capture",
-      "sha256": "fa7947ae6d96258e9da800dcce6be8c5f0808e48d40908f39a104bd0bbccf986",
+      "sha256": "60cc80e6677ece67be689d9b5af2f0c5b65791c651b8afb906d195686af4c458",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,7 +208,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Streak note readable at the bottom left."
+      "note": "Four weeks and the extra 30 friendship are visible."
     },
     {
       "path": "media/icon-400.png",
@@ -201,7 +217,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel calendar with one highlighted day, readable small, no text."
+      "note": "The highlighted day stands out against the calendar."
     }
   ]
 }
