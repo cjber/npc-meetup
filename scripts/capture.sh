@@ -86,7 +86,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 win=""
-for _ in $(seq 1 60); do
+for _ in $(seq 1 240); do
   candidate=$(xdotool search --onlyvisible --name 'Stardew Valley' 2>/dev/null | head -1 || true)
   if [ -n "$candidate" ] \
     && xdotool windowmove "$candidate" 0 0 2>/dev/null \
@@ -107,7 +107,7 @@ sleep 2
 xdotool mousemove 400 2 2>/dev/null || true
 sleep 1
 
-for _ in $(seq 1 240); do
+for _ in $(seq 1 900); do
   if grep -q "capture complete" "$LOG" 2>/dev/null; then break; fi
   if ! kill -0 "$pid" 2>/dev/null; then break; fi
   sleep 1
