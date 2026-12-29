@@ -37,7 +37,7 @@ Press **N** with nobody beside you to see your planned meetups and cancel one.
 
 ![The planned meetups menu](docs/screenshots/plans-menu.png)
 
-*Pressing N with nobody beside you lists Clint at the saloon and Abigail at the town square, and picking one offers to cancel it.*
+*The planned meetups menu lists Clint at the saloon every week with a streak of 3, and Abigail at the town square, and picking one offers to cancel it.*
 
 ## Features
 
@@ -75,11 +75,15 @@ Talk to them at the spot for +80 friendship. Arriving after the start time still
 
 ![Clint waiting at the Stardrop Saloon](docs/screenshots/meetup-saloon.png)
 
-*Clint greeting you at the Stardrop Saloon at 12:10 pm, ten minutes into the planned meetup.*
+*Clint greeting you at the Stardrop Saloon at noon as the meetup starts.*
 
 ### Missing it
 
 If you never come, they lose 50 friendship and a note says they waited. A weekly meetup ends and its streak is lost.
+
+![A missed meetup note](docs/screenshots/missed-meetup.png)
+
+*On the farm at 5:00 pm after missing the 3:00 pm meetup, with the note "Abigail waited for you at the town square, but you never came."*
 
 ### Refusals
 
@@ -121,6 +125,10 @@ Place ids are `saloon`, `square`, `beach`, `lake`, `forest` and `museum`.
 
 `TimeOptions`, `ExcludedNpcs` and `Places` are edited in `config.json`. Invalid or out-of-range values are corrected when the mod loads, and a bad `AskKey` falls back to `N`. The working ranges are 0 to 10 for `MinHearts`, 1 to 20 for `MaxActiveMeetups`, 0 to 28 for `MaxDaysAhead`, 0 to 1080 for `MinLeadMinutes`, 10 to 600 for `WaitMinutes`, and 0 to 1000 for `FriendshipReward`, `MissedPenalty`, `StreakBonus` and `MaxStreakBonus`. Times must be on the game's ten-minute clock. Removing a place from `Places` also clears saved meetups planned for it when the save loads.
 
+## Languages
+
+The mod is available in English, French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 - Stardew Valley 1.6.15 and SMAPI 4.5.2 or later.
@@ -138,7 +146,7 @@ SKIP_MOD_BUILD=1 scripts/gate.sh
 
 With Stardew Valley installed, `scripts/gate.sh` also builds the mod and packages `dist/npc-meetup.zip`. Building needs the .NET 6 SDK; the tests need .NET 8. The build finds the Steam install automatically, or reads `GamePath` from `stardewvalley.targets`.
 
-`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup, a kept weekly meetup plans the next week, a rained-off one carries on and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
+`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup, a kept weekly meetup plans the next week, a rained-off one carries on, a missed meetup lowers friendship and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
 
 ## Support
 

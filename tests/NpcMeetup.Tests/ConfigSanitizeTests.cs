@@ -1,10 +1,48 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using NpcMeetup;
 using Xunit;
 
 public class ConfigSanitizeTests
 {
+    private static Dictionary<string, string> Read(string locale) => JsonSerializer.Deserialize<Dictionary<string, string>>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "i18n", locale + ".json")))!;
+
+    [Theory]
+    [InlineData("de", "Schön hier: Stadtplatz.")]
+    [InlineData("fr", "rendez-vous : Place centrale.")]
+    [InlineData("it", "incontro: Piazza del paese.")]
+    [InlineData("pt", "encontro: Praça da Cidade.")]
+    public void OnTimeGreetingUsesThePlaceAsAStandaloneName(string locale, string expected)
+    {
+        var translations = Read(locale);
+        var square = ModConfig.DefaultPlaces().Single(place => place.Id == "square");
+        string name = square.DisplayName(key => translations[key]);
+        Assert.Contains(expected, translations["meet.ontime"].Replace("{{place}}", name));
+    }
+
+    [Fact]
+    public void NewConfigStoresEnglishPlaceNamesAndDisplaysTheSelectedLanguage()
+    {
+        var english = Read("default");
+        var spanish = Read("es");
+        var config = JsonSerializer.Deserialize<ModConfig>(JsonSerializer.Serialize(new ModConfig()))!;
+        Assert.Equal(6, config.Places.Count);
+        foreach (MeetingPlace place in config.Places)
+        {
+            string key = "place." + place.Id;
+            Assert.Equal(english[key], place.Name);
+            Assert.Equal(spanish[key], place.DisplayName(k => spanish[k]));
+            place.Name = key;
+            Assert.Equal(spanish[key], place.DisplayName(k => spanish[k]));
+            place.Name = "My spot";
+            Assert.Equal("My spot", place.DisplayName(k => spanish[k]));
+        }
+    }
+
     [Fact]
     public void DefaultConfigIsLeftUnchanged()
     {

@@ -51,12 +51,12 @@ public sealed partial class ModEntry : Mod
         this.config = this.ReadConfig();
         if (this.config.Sanitize())
         {
-            this.Monitor.Log("Config had invalid or out-of-range values; using the adjusted settings.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.adjusted"), LogLevel.Info);
             helper.WriteConfig(this.config);
         }
         this.askKey = this.ParseAskKey(this.config.AskKey);
         if (!this.config.Enabled)
-            this.Monitor.Log("Disabled in config.json; doing nothing until it is turned on.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.inactive"), LogLevel.Info);
 
         helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
         helper.Events.GameLoop.SaveLoaded += (_, _) => this.Load();
@@ -69,9 +69,9 @@ public sealed partial class ModEntry : Mod
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
         helper.Events.Multiplayer.ModMessageReceived += this.OnModMessageReceived;
 
-        helper.ConsoleCommands.Add("meetup_list", "List planned meetups.", (_, _) => this.ListCommand());
-        helper.ConsoleCommands.Add("meetup_ask", "Plan a meetup without the menu: meetup_ask <npc> <place id> <days ahead> <time> [weekly], for example meetup_ask Clint saloon 1 1500 weekly.", this.AskCommand);
-        helper.ConsoleCommands.Add("meetup_cancel", "Cancel a planned meetup: meetup_cancel <npc>.", this.CancelCommand);
+        helper.ConsoleCommands.Add("meetup_list", this.T("command.list.description"), (_, _) => this.ListCommand());
+        helper.ConsoleCommands.Add("meetup_ask", this.T("command.ask.description"), this.AskCommand);
+        helper.ConsoleCommands.Add("meetup_cancel", this.T("command.cancel.description"), this.CancelCommand);
     }
 
     private ModConfig ReadConfig()
@@ -82,7 +82,7 @@ public sealed partial class ModEntry : Mod
         }
         catch (Exception ex)
         {
-            this.Monitor.Log($"Couldn't read config.json ({ex.Message}); using default settings.", LogLevel.Warn);
+            this.Monitor.Log(this.T("command.read-failed", new { error = ex.Message }), LogLevel.Warn);
             return new ModConfig();
         }
     }
@@ -95,7 +95,7 @@ public sealed partial class ModEntry : Mod
         }
         catch (FormatException ex)
         {
-            this.Monitor.Log($"Couldn't use AskKey '{value}' ({ex.Message}); using N instead.", LogLevel.Warn);
+            this.Monitor.Log(this.T("command.key-failed", new { key = value, error = ex.Message }), LogLevel.Warn);
             return KeybindList.Parse("N");
         }
     }
@@ -106,7 +106,9 @@ public sealed partial class ModEntry : Mod
 
     private MeetingPlace? Place(string id) => this.config.Places.FirstOrDefault(p => p.Id == id);
 
-    private string PlaceName(Meetup m) => this.Place(m.PlaceId)?.Name ?? m.PlaceId;
+    private string PlaceName(Meetup m) => this.Place(m.PlaceId) is { } place ? this.PlaceName(place) : m.PlaceId;
+
+    private string PlaceName(MeetingPlace place) => place.DisplayName(key => this.T(key));
 
     private string When(Meetup m)
     {
@@ -172,15 +174,7 @@ public sealed partial class ModEntry : Mod
         {
             if (this.Apply(m, isToday: false))
             {
-                this.Notify(
-                    "hud.reminder",
-                    new Dictionary<string, string>
-                    {
-                        ["npc"] = NpcName(m.Npc),
-                        ["place"] = this.PlaceName(m),
-                        ["time"] = Game1.getTimeOfDayString(m.Time),
-                    },
-                    error: false);
+                this.Notify("hud.reminder", m, error: false);
             }
         }
         this.BroadcastState();
@@ -223,10 +217,7 @@ public sealed partial class ModEntry : Mod
         MeetingPlace? place = this.Place(m.PlaceId);
         if (m.Completed || place == null || Game1.currentLocation?.Name == place.Location || !this.announced.Add(m))
             return;
-        this.Notify(
-            "hud.waiting",
-            new Dictionary<string, string> { ["npc"] = NpcName(m.Npc), ["place"] = this.PlaceName(m) },
-            error: false);
+        this.Notify("hud.waiting", m, error: false);
     }
 
     /// <summary>Make sure the villager is at the spot once the meeting starts, in case their walk was blocked or delayed.</summary>
@@ -275,14 +266,7 @@ public sealed partial class ModEntry : Mod
         NPC? npc = Game1.getCharacterFromName(m.Npc);
         if (npc != null && this.config.MissedPenalty > 0)
             Game1.player.changeFriendship(-this.config.MissedPenalty, npc);
-        this.Notify(
-            m.Weekly ? "hud.missed.weekly" : "hud.missed",
-            new Dictionary<string, string>
-            {
-                ["npc"] = NpcName(m.Npc),
-                ["place"] = this.PlaceName(m),
-            },
-            error: true);
+        this.Notify(m.Weekly ? "hud.missed.weekly" : "hud.missed", m, error: true);
         this.Monitor.Log($"Missed meetup with {m.Npc} at {m.PlaceId} {m.Time}.", LogLevel.Info);
         this.BroadcastState();
     }
@@ -304,14 +288,7 @@ public sealed partial class ModEntry : Mod
         if (renew && m.Weekly && MeetupRules.SeriesSurvives(reason))
             this.meetups.Add(MeetupRules.NextWeekly(m, m.Streak));
         string key = CancelKey(reason);
-        this.Notify(
-            key,
-            new Dictionary<string, string>
-            {
-                ["npc"] = NpcName(m.Npc),
-                ["place"] = this.PlaceName(m),
-            },
-            error: true);
+        this.Notify(key, m, error: true);
         this.Monitor.Log($"Cancelled meetup with {m.Npc}: {reason}.", LogLevel.Info);
         this.BroadcastState();
     }
@@ -523,15 +500,7 @@ public sealed partial class ModEntry : Mod
     {
         Meetup next = MeetupRules.NextWeekly(kept, kept.Streak + 1);
         this.meetups.Add(next);
-        var tokens = new Dictionary<string, string>
-        {
-            ["npc"] = NpcName(kept.Npc),
-            ["place"] = this.PlaceName(kept),
-            ["when"] = this.When(next),
-            ["weeks"] = next.Streak.ToString(),
-            ["bonus"] = bonus.ToString(),
-        };
-        this.Notify(bonus > 0 ? "hud.streak" : "hud.nextweek", tokens, error: false);
+        this.Notify(bonus > 0 ? "hud.streak" : "hud.nextweek", next, error: false, bonus: bonus);
     }
 
     // Asking
@@ -591,7 +560,7 @@ public sealed partial class ModEntry : Mod
             if (answer != "yes" || !this.meetups.Contains(m))
                 return;
             this.CancelPlanned(m);
-            this.ShowHud("hud.cancelledbyyou", new Dictionary<string, string> { ["npc"] = NpcName(m.Npc) }, error: false);
+            this.ShowHud("hud.cancelledbyyou", new { npc = NpcName(m.Npc) }, error: false);
             this.Monitor.Log($"Cancelled the meetup with {m.Npc} from the planned meetups menu.", LogLevel.Info);
         });
     }
@@ -606,7 +575,7 @@ public sealed partial class ModEntry : Mod
         }
 
         List<Response> choices = this.config.Places
-            .Select(p => new Response(p.Id, p.Name))
+            .Select(p => new Response(p.Id, this.PlaceName(p)))
             .Append(new Response("cancel", this.T("menu.cancel")))
             .ToList();
         Game1.currentLocation.createQuestionDialogue(this.T("menu.where", new { npc = npc.displayName }), choices.ToArray(), (_, answer) =>
@@ -632,7 +601,7 @@ public sealed partial class ModEntry : Mod
             choices.Add(new Response(offset.ToString(), label));
         }
         choices.Add(new Response("cancel", this.T("menu.cancel")));
-        Game1.currentLocation.createQuestionDialogue(this.T("menu.day", new { place = place.Name }), choices.ToArray(), (_, answer) =>
+        Game1.currentLocation.createQuestionDialogue(this.T("menu.day", new { place = this.PlaceName(place) }), choices.ToArray(), (_, answer) =>
         {
             if (int.TryParse(answer, out int offset))
                 this.pendingQuestion = () => this.AskTime(npc, place, offset);
@@ -660,7 +629,7 @@ public sealed partial class ModEntry : Mod
             new("weekly", this.T("menu.repeat.weekly")),
             new("cancel", this.T("menu.cancel")),
         };
-        Game1.currentLocation.createQuestionDialogue(this.T("menu.repeat", new { npc = npc.displayName, place = place.Name }), choices, (_, answer) =>
+        Game1.currentLocation.createQuestionDialogue(this.T("menu.repeat", new { npc = npc.displayName, place = this.PlaceName(place) }), choices, (_, answer) =>
         {
             if (answer is "once" or "weekly")
                 this.pendingQuestion = () => this.Request(npc, place.Id, offset, time, showDialogue: true, weekly: answer == "weekly");
@@ -690,7 +659,7 @@ public sealed partial class ModEntry : Mod
         if (showDialogue)
         {
             string key = result == AskResult.Accepted && weekly ? "reply.accepted.weekly" : ReplyKey(result);
-            this.Reply(npc, key, new { place = this.Place(placeId)?.Name ?? placeId, when = this.When(meetup), player = Game1.player.Name, hearts = this.config.MinHearts });
+            this.Reply(npc, key, new { place = this.PlaceName(meetup), when = this.When(meetup), player = Game1.player.Name, hearts = this.config.MinHearts });
         }
         return result;
     }
@@ -728,81 +697,88 @@ public sealed partial class ModEntry : Mod
     {
         if (!this.config.Enabled)
         {
-            this.Monitor.Log("NPC Meetup is disabled in config.json.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.disabled"), LogLevel.Info);
             return;
         }
         if (!Context.IsWorldReady)
         {
-            this.Monitor.Log("Load a save first.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.load"), LogLevel.Info);
             return;
         }
         if (this.meetups.Count == 0)
-            this.Monitor.Log("No meetups planned.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.empty"), LogLevel.Info);
         foreach (Meetup m in this.meetups.OrderBy(m => m.Day).ThenBy(m => m.Time))
-            this.Monitor.Log($"{m.Npc} at {this.PlaceName(m)} ({m.PlaceId}), day {m.Day} at {m.Time}{(m.Weekly ? $", weekly, streak {m.Streak}" : "")}{(m.Completed ? ", met" : "")}", LogLevel.Info);
+            this.Monitor.Log(this.T("command.list.entry", new
+            {
+                npc = NpcName(m.Npc),
+                place = this.PlaceName(m),
+                id = m.PlaceId,
+                day = m.Day,
+                time = m.Time,
+                weekly = m.Weekly ? this.T("command.list.weekly", new { streak = m.Streak }) : "",
+                met = m.Completed ? this.T("command.list.met") : "",
+            }), LogLevel.Info);
     }
 
     private void AskCommand(string name, string[] args)
     {
         if (!this.config.Enabled)
         {
-            this.Monitor.Log("NPC Meetup is disabled in config.json.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.disabled"), LogLevel.Info);
             return;
         }
         if (!Context.IsWorldReady)
         {
-            this.Monitor.Log("Load a save first.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.load"), LogLevel.Info);
             return;
         }
         if (!Context.IsMainPlayer)
         {
-            this.Monitor.Log("Only the host can plan meetups.", LogLevel.Info);
+            this.Monitor.Log(this.T("hud.host-only"), LogLevel.Info);
             return;
         }
         bool weekly = args.Length == 5 && string.Equals(args[4], "weekly", StringComparison.OrdinalIgnoreCase);
         if (args.Length is < 4 or > 5 || (args.Length == 5 && !weekly) || !int.TryParse(args[2], out int offset) || !int.TryParse(args[3], out int time))
         {
-            this.Monitor.Log("Usage: meetup_ask <npc> <place id> <days ahead> <time> [weekly]. Place ids: " + string.Join(", ", this.config.Places.Select(p => p.Id)), LogLevel.Info);
+            this.Monitor.Log(this.T("command.ask.usage", new { places = string.Join(", ", this.config.Places.Select(p => p.Id)) }), LogLevel.Info);
             return;
         }
         NPC? npc = Game1.getCharacterFromName(args[0]);
         if (npc == null)
         {
-            this.Monitor.Log($"No villager named {args[0]}.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.ask.missing", new { npc = args[0] }), LogLevel.Info);
             return;
         }
         AskResult result = this.Request(npc, args[1], offset, time, showDialogue: false, weekly: weekly);
-        this.Monitor.Log($"{npc.Name}: {result}", LogLevel.Info);
+        this.Monitor.Log($"{npc.displayName}: {this.T("command.result." + result)}", LogLevel.Info);
     }
 
     private void CancelCommand(string name, string[] args)
     {
         if (!this.config.Enabled)
         {
-            this.Monitor.Log("NPC Meetup is disabled in config.json.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.disabled"), LogLevel.Info);
             return;
         }
         if (!Context.IsWorldReady)
         {
-            this.Monitor.Log("Load a save first.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.load"), LogLevel.Info);
             return;
         }
         if (!Context.IsMainPlayer)
         {
-            this.Monitor.Log("Only the host can cancel meetups.", LogLevel.Info);
+            this.Monitor.Log(this.T("command.cancel.host"), LogLevel.Info);
             return;
         }
         Meetup? m = args.Length == 1 ? MeetupRules.Upcoming(this.meetups, Today).FirstOrDefault(x => string.Equals(x.Npc, args[0], StringComparison.OrdinalIgnoreCase)) : null;
         if (m == null)
         {
-            this.Monitor.Log("Usage: meetup_cancel <npc> (see meetup_list).", LogLevel.Info);
+            this.Monitor.Log(this.T("command.cancel.usage"), LogLevel.Info);
             return;
         }
         bool restored = this.CancelPlanned(m);
         this.Monitor.Log(
-            restored
-                ? $"Cancelled the meetup with {m.Npc}. Their schedule returns to normal."
-                : $"Cancelled the meetup with {m.Npc}. Their schedule returns to normal tomorrow.",
+            this.T(restored ? "command.cancel.today" : "command.cancel.tomorrow", new { npc = NpcName(m.Npc) }),
             LogLevel.Info);
     }
 
@@ -890,26 +866,25 @@ public sealed partial class ModEntry : Mod
                     return;
                 MeetupNotice? notice = e.ReadAs<MeetupNotice>();
                 if (notice != null)
-                    this.ShowHud(notice.Key, notice.Tokens, notice.Error);
+                    this.ShowHud(notice.Key, this.NoticeTokens(notice), notice.Error);
                 break;
         }
     }
 
-    private void ShowHud(string key, Dictionary<string, string> tokens, bool error)
+    private void ShowHud(string key, object tokens, bool error)
     {
         Game1.addHUDMessage(new HUDMessage(this.T(key, tokens), error ? HUDMessage.error_type : HUDMessage.newQuest_type));
     }
 
-    private void Notify(string key, Dictionary<string, string> tokens, bool error)
+    private Dictionary<string, string> NoticeTokens(MeetupNotice notice) =>
+        notice.GetTokens(NpcName, this.PlaceName, Game1.getTimeOfDayString, this.When);
+
+    private void Notify(string key, Meetup meeting, bool error, int bonus = 0)
     {
-        this.ShowHud(key, tokens, error);
+        var notice = new MeetupNotice { Key = key, Meeting = meeting, Place = this.Place(meeting.PlaceId), Error = error, Bonus = bonus };
+        notice.Tokens = this.NoticeTokens(notice);
+        this.ShowHud(key, notice.Tokens, error);
         if (Context.IsMainPlayer && Context.IsMultiplayer)
-        {
-            this.Helper.Multiplayer.SendMessage(
-                new MeetupNotice { Key = key, Tokens = tokens, Error = error },
-                NoticeMessage,
-                new[] { this.ModManifest.UniqueID },
-                null);
-        }
+            this.Helper.Multiplayer.SendMessage(notice, NoticeMessage, new[] { this.ModManifest.UniqueID }, null);
     }
 }

@@ -7,11 +7,22 @@ namespace NpcMeetup;
 /// <summary>A spot a villager can be asked to meet at.</summary>
 public sealed class MeetingPlace
 {
+    private static readonly Dictionary<string, string> DefaultNames = ModConfig.DefaultPlaces().ToDictionary(p => p.Id, p => p.Name);
+
     /// <summary>Stable id used in saves and console commands.</summary>
     public string Id { get; set; } = "";
 
     /// <summary>Name shown in menus and dialogue.</summary>
     public string Name { get; set; } = "";
+
+    /// <summary>Translate built-in names and their stored keys, preserving player edits.</summary>
+    public string DisplayName(Func<string, string> translate)
+    {
+        string key = "place." + this.Id;
+        return DefaultNames.TryGetValue(this.Id, out string? name) && (this.Name == name || this.Name == key)
+            ? translate(key)
+            : this.Name;
+    }
 
     /// <summary>Game location name, for example <c>Saloon</c> or <c>Town</c>.</summary>
     public string Location { get; set; } = "";

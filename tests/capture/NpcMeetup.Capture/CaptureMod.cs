@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -70,6 +71,10 @@ public sealed class CaptureMod : Mod
 
     private void OnWorldReady()
     {
+        // On a busy machine the capture script's window resize can land before the game is ready, which keeps a 1280px back buffer.
+        Game1.options.setWindowedOption("Windowed");
+        Game1.game1.SetWindowSize(1600, 900);
+        Game1.game1.Window.Position = Point.Zero;
         this.step = 0;
         this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(5);
         this.modEntry = this.FindModEntry();
@@ -275,6 +280,32 @@ public sealed class CaptureMod : Mod
                 break;
             case 14:
                 this.TakeScreenshot("meetup-town-square");
+                this.step = 45;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                break;
+            case 45:
+                this.PrepareMissedMeetup();
+                this.fadeWaits = 0;
+                this.step = 46;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+                break;
+            case 46:
+                if (Game1.isWarping || Game1.fadeToBlack || Game1.fadeToBlackAlpha > 0f || Game1.globalFade || Game1.currentLocation?.NameOrUniqueName != "Farm")
+                {
+                    if (++this.fadeWaits > 20)
+                        throw new InvalidOperationException($"the warp fade never finished (alpha={Game1.fadeToBlackAlpha})");
+                    this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+                    break;
+                }
+                this.TriggerMissedMeetup();
+                this.step = 47;
+                this.stepAt = DateTime.UtcNow + TimeSpan.FromMilliseconds(700);
+                break;
+            case 47:
+                this.AssertMissedMeetup();
+                this.RequireClearFrame();
+                this.TakeScreenshot("missed-meetup");
+                Game1.options.desiredBaseZoomLevel = 1f;
                 this.step = 23;
                 this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(2);
                 break;
@@ -360,8 +391,6 @@ public sealed class CaptureMod : Mod
     /// <summary>An evening meetup as the mod makes it: the villager at the meeting spot, the player beside them, the real greeting up.</summary>
     private void PrepareEveningScene()
     {
-        // Abigail's earlier town square plan would turn the saloon request down as already planned.
-        this.CallMod("CancelPlanned", this.RequireMeetup(EveningNpc));
         ClearHud();
         Game1.displayHUD = false;
         Game1.options.desiredUIScale = 1f;
@@ -427,6 +456,9 @@ public sealed class CaptureMod : Mod
         Game1.player.friendshipData[name].Points = points;
     }
 
+    private int FriendshipPoints(string name) =>
+        Game1.player.friendshipData.TryGetValue(name, out Friendship? friendship) ? friendship.Points : 0;
+
     private void OpenAskMenu()
     {
         NPC clint = this.RequireNpc("Clint");
@@ -447,8 +479,7 @@ public sealed class CaptureMod : Mod
     {
         object next = this.RequireMeetup("Clint");
         int weeks = (int)next.GetType().GetProperty("Streak")!.GetValue(next)!;
-        var tokens = new Dictionary<string, string> { ["npc"] = "Clint", ["weeks"] = weeks.ToString(), ["bonus"] = ((weeks - 1) * 10).ToString() };
-        this.CallMod("Notify", "hud.streak", tokens, false);
+        this.CallMod("Notify", "hud.streak", next, false, (weeks - 1) * 10);
     }
 
     private void SetStreak(string npcName, int streak)
@@ -641,6 +672,46 @@ public sealed class CaptureMod : Mod
         this.Monitor.Log($"prepared square meeting; abigail={abigail.currentLocation?.NameOrUniqueName} {abigail.TilePoint.X},{abigail.TilePoint.Y} player={Game1.player.TilePoint.X},{Game1.player.TilePoint.Y} activeMenu={Game1.activeClickableMenu?.GetType().Name ?? "none"} dialogueUp={Game1.dialogueUp}", LogLevel.Info);
     }
 
+    private int missedPointsBefore;
+
+    /// <summary>Move the player back to the farm before Abigail's 3:00 pm wait window ends at 5:00 pm.</summary>
+    private void PrepareMissedMeetup()
+    {
+        ClearHud();
+        this.aimY = null;
+        this.clampToMap = false;
+        Game1.options.desiredUIScale = 1f;
+        Game1.options.desiredBaseZoomLevel = 2f;
+        Game1.warpFarmer("Farm", 64, 15, 2);
+        Game1.player.FacingDirection = 2;
+        this.Monitor.Log("prepared missed meetup scene on the farm", LogLevel.Info);
+    }
+
+    /// <summary>Advance past Abigail's wait window so the mod's time-change handler runs its missed-meetup outcome.</summary>
+    private void TriggerMissedMeetup()
+    {
+        ClearHud();
+        Game1.player.FacingDirection = 2;
+        Game1.forceSnapOnNextViewportUpdate = true;
+        this.RequireMeetup("Abigail");
+        this.missedPointsBefore = this.FriendshipPoints("Abigail");
+        Game1.timeOfDay = 1700;
+        this.Monitor.Log($"advanced clock to {Game1.timeOfDay} to miss Abigail's meetup (points before={this.missedPointsBefore})", LogLevel.Info);
+    }
+
+    /// <summary>Smoke: missing a meetup deducts friendship, clears the plan and posts the missed note.</summary>
+    private void AssertMissedMeetup()
+    {
+        int after = this.FriendshipPoints("Abigail");
+        int loss = this.missedPointsBefore - after;
+        bool stillPlanned = this.PlannedNpcs().Contains("Abigail");
+        bool noted = HudMessages is { Count: > 0 };
+        bool ok = loss == 50 && !stillPlanned && noted;
+        this.Monitor.Log($"smoke missed-meetup: before={this.missedPointsBefore} after={after} loss={loss} stillPlanned={stillPlanned} noted={noted} ok={ok}", ok ? LogLevel.Info : LogLevel.Error);
+        if (!ok)
+            throw new InvalidOperationException($"smoke failed: missed meetup did not apply expected outcome (before={this.missedPointsBefore}, after={after}, stillPlanned={stillPlanned}, noted={noted})");
+    }
+
     /// <summary>A villager the player barely knows, on the beach, ready to turn down a request.</summary>
     private void PrepareRefusal()
     {
@@ -754,12 +825,10 @@ public sealed class CaptureMod : Mod
         return null;
     }
 
-    private static void ClearHud()
-    {
-        FieldInfo? field = typeof(Game1).GetField("hudMessages", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-        if (field?.GetValue(null) is IList messages)
-            messages.Clear();
-    }
+    private static IList? HudMessages =>
+        typeof(Game1).GetField("hudMessages", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(null) as IList;
+
+    private static void ClearHud() => HudMessages?.Clear();
 
     private void CloseDialogue()
     {
@@ -777,6 +846,9 @@ public sealed class CaptureMod : Mod
     {
         try
         {
+            PresentationParameters display = Game1.graphics.GraphicsDevice.PresentationParameters;
+            if (display.BackBufferWidth != 1600 || display.BackBufferHeight != 900)
+                throw new InvalidOperationException($"back buffer is {display.BackBufferWidth}x{display.BackBufferHeight}, expected 1600x900");
             string dir = !string.IsNullOrEmpty(this.outputDir) ? this.outputDir : Path.Combine(Environment.CurrentDirectory, "docs", "screenshots");
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, name + ".png");

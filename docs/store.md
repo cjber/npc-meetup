@@ -36,7 +36,7 @@ Press N with nobody beside you to see your planned meetups, with weekly ones mar
 
 ![The planned meetups menu](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/plans-menu.png)
 
-*Pressing N with nobody beside you lists Clint at the saloon every week with a streak of 3, and Abigail at the town square.*
+*The planned meetups menu lists Clint at the saloon every week with a streak of 3, and Abigail at the town square.*
 
 ![Morning reminders for planned meetups](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/morning-reminder.png)
 
@@ -58,6 +58,10 @@ Talk to them at the spot for +80 friendship, plus any streak bonus. If you never
 
 *Clint greeting you at the Stardrop Saloon at 12:00 pm.*
 
+![A missed meetup note](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/missed-meetup.png)
+
+*On the farm at 5:00 pm after missing the 3:00 pm meetup, with the note "Abigail waited for you at the town square, but you never came."*
+
 ## Villagers say no with a reason
 
 They decline when they know you too little, already have plans with you, you have three planned, the day is too far ahead or a festival, the place is closed, the weather is bad at an outdoor place, or they cannot get away. Krobus, Dwarf, Sandy and Leo are excluded by default.
@@ -73,6 +77,10 @@ Every number is in `config.json` and, with Generic Mod Config Menu installed, in
 ![The NPC Meetup page in Generic Mod Config Menu](https://raw.githubusercontent.com/cjber/npc-meetup/main/docs/screenshots/gmcm-settings.png)
 
 *The NPC Meetup page in Generic Mod Config Menu with the default settings.*
+
+## Languages
+
+The mod is available in English, French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish. All languages except English are machine translated. Corrections are welcome.
 
 ## Compatibility
 
