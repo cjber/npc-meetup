@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -70,6 +71,10 @@ public sealed class CaptureMod : Mod
 
     private void OnWorldReady()
     {
+        // On a busy machine the capture script's window resize can land before the game is ready, which keeps a 1280px back buffer.
+        Game1.options.setWindowedOption("Windowed");
+        Game1.game1.SetWindowSize(1600, 900);
+        Game1.game1.Window.Position = Point.Zero;
         this.step = 0;
         this.stepAt = DateTime.UtcNow + TimeSpan.FromSeconds(5);
         this.modEntry = this.FindModEntry();
@@ -776,6 +781,9 @@ public sealed class CaptureMod : Mod
     {
         try
         {
+            PresentationParameters display = Game1.graphics.GraphicsDevice.PresentationParameters;
+            if (display.BackBufferWidth != 1600 || display.BackBufferHeight != 900)
+                throw new InvalidOperationException($"back buffer is {display.BackBufferWidth}x{display.BackBufferHeight}, expected 1600x900");
             string dir = !string.IsNullOrEmpty(this.outputDir) ? this.outputDir : Path.Combine(Environment.CurrentDirectory, "docs", "screenshots");
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, name + ".png");
