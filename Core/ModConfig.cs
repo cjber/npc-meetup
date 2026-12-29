@@ -224,11 +224,11 @@ public sealed class ModConfig
 
     public static List<MeetingPlace> DefaultPlaces() => new()
     {
-        new() { Id = "saloon", Name = "the Stardrop Saloon", Location = "Saloon", X = 15, Y = 21, Facing = 2, OpenFrom = 1200, OpenTo = 2400 },
-        new() { Id = "square", Name = "the town square", Location = "Town", X = 28, Y = 67, Facing = 2, Outdoors = true },
-        new() { Id = "beach", Name = "the beach", Location = "Beach", X = 30, Y = 20, Facing = 2, Outdoors = true },
-        new() { Id = "lake", Name = "the mountain lake", Location = "Mountain", X = 47, Y = 26, Facing = 2, Outdoors = true },
-        new() { Id = "forest", Name = "Cindersap Forest", Location = "Forest", X = 70, Y = 50, Facing = 2, Outdoors = true },
-        new() { Id = "museum", Name = "the museum", Location = "ArchaeologyHouse", X = 20, Y = 11, Facing = 2, OpenFrom = 800, OpenTo = 1800 },
+        new() { Id = "saloon", Name = "place.saloon", Location = "Saloon", X = 15, Y = 21, Facing = 2, OpenFrom = 1200, OpenTo = 2400 },
+        new() { Id = "square", Name = "place.square", Location = "Town", X = 28, Y = 67, Facing = 2, Outdoors = true },
+        new() { Id = "beach", Name = "place.beach", Location = "Beach", X = 30, Y = 20, Facing = 2, Outdoors = true },
+        new() { Id = "lake", Name = "place.lake", Location = "Mountain", X = 47, Y = 26, Facing = 2, Outdoors = true },
+        new() { Id = "forest", Name = "place.forest", Location = "Forest", X = 70, Y = 50, Facing = 2, Outdoors = true },
+        new() { Id = "museum", Name = "place.museum", Location = "ArchaeologyHouse", X = 20, Y = 11, Facing = 2, OpenFrom = 800, OpenTo = 1800 },
     };
 }

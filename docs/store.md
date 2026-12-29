@@ -74,6 +74,10 @@ Every number is in `config.json` and, with Generic Mod Config Menu installed, in
 
 *The NPC Meetup page in Generic Mod Config Menu with the default settings.*
 
+## Languages
+
+The mod is available in English, French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Works with Stardew Valley 1.6.15 on SMAPI 4.5.2 or later, in single-player and multiplayer. In multiplayer the host plans and cancels meetups and earns the friendship; farmhands see planned meetups and get the same notes. Generic Mod Config Menu is optional. Mods that replace villager schedules wholesale on the day of a meetup can override the walk, and the villager is then moved to the spot at the meeting time.

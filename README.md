@@ -121,6 +121,10 @@ Place ids are `saloon`, `square`, `beach`, `lake`, `forest` and `museum`.
 
 `TimeOptions`, `ExcludedNpcs` and `Places` are edited in `config.json`. Invalid or out-of-range values are corrected when the mod loads, and a bad `AskKey` falls back to `N`. The working ranges are 0 to 10 for `MinHearts`, 1 to 20 for `MaxActiveMeetups`, 0 to 28 for `MaxDaysAhead`, 0 to 1080 for `MinLeadMinutes`, 10 to 600 for `WaitMinutes`, and 0 to 1000 for `FriendshipReward`, `MissedPenalty`, `StreakBonus` and `MaxStreakBonus`. Times must be on the game's ten-minute clock. Removing a place from `Places` also clears saved meetups planned for it when the save loads.
 
+## Languages
+
+The mod is available in English, French, German, Hungarian, Italian, Japanese, Korean, Brazilian Portuguese, Russian, Simplified Chinese, Spanish and Turkish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 - Stardew Valley 1.6.15 and SMAPI 4.5.2 or later.
