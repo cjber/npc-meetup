@@ -108,15 +108,7 @@ public sealed partial class ModEntry : Mod
 
     private string PlaceName(Meetup m) => this.Place(m.PlaceId) is { } place ? this.PlaceName(place) : m.PlaceId;
 
-    private string PlaceName(MeetingPlace place)
-    {
-        // Existing config files store the English name. Leave custom names alone.
-        string key = "place." + place.Id;
-        if (ModConfig.DefaultPlaces().Any(p => p.Id == place.Id)
-            && (place.Name == key || this.Helper.Translation.GetInAllLocales(key, false).Values.Any(name => name.ToString() == place.Name)))
-            return this.T(key);
-        return place.Name;
-    }
+    private string PlaceName(MeetingPlace place) => place.DisplayName(key => this.T(key));
 
     private string When(Meetup m)
     {
@@ -874,7 +866,7 @@ public sealed partial class ModEntry : Mod
                     return;
                 MeetupNotice? notice = e.ReadAs<MeetupNotice>();
                 if (notice != null)
-                    this.ShowHud(notice);
+                    this.ShowHud(notice.Key, this.NoticeTokens(notice), notice.Error);
                 break;
         }
     }
@@ -884,24 +876,14 @@ public sealed partial class ModEntry : Mod
         Game1.addHUDMessage(new HUDMessage(this.T(key, tokens), error ? HUDMessage.error_type : HUDMessage.newQuest_type));
     }
 
-    private void ShowHud(MeetupNotice notice)
-    {
-        Meetup meeting = notice.Meeting;
-        this.ShowHud(notice.Key, new
-        {
-            npc = NpcName(meeting.Npc),
-            place = notice.Place is { } place ? this.PlaceName(place) : meeting.PlaceId,
-            time = Game1.getTimeOfDayString(meeting.Time),
-            when = this.When(meeting),
-            weeks = meeting.Streak,
-            bonus = notice.Bonus,
-        }, notice.Error);
-    }
+    private Dictionary<string, string> NoticeTokens(MeetupNotice notice) =>
+        notice.GetTokens(NpcName, this.PlaceName, Game1.getTimeOfDayString, this.When);
 
     private void Notify(string key, Meetup meeting, bool error, int bonus = 0)
     {
         var notice = new MeetupNotice { Key = key, Meeting = meeting, Place = this.Place(meeting.PlaceId), Error = error, Bonus = bonus };
-        this.ShowHud(notice);
+        notice.Tokens = this.NoticeTokens(notice);
+        this.ShowHud(key, notice.Tokens, error);
         if (Context.IsMainPlayer && Context.IsMultiplayer)
             this.Helper.Multiplayer.SendMessage(notice, NoticeMessage, new[] { this.ModManifest.UniqueID }, null);
     }

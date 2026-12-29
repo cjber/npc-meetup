@@ -1,10 +1,35 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using NpcMeetup;
 using Xunit;
 
 public class ConfigSanitizeTests
 {
+    [Fact]
+    public void NewConfigStoresEnglishPlaceNamesAndDisplaysTheSelectedLanguage()
+    {
+        static Dictionary<string, string> Read(string locale) => JsonSerializer.Deserialize<Dictionary<string, string>>(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "i18n", locale + ".json")))!;
+
+        var english = Read("default");
+        var spanish = Read("es");
+        var config = JsonSerializer.Deserialize<ModConfig>(JsonSerializer.Serialize(new ModConfig()))!;
+        Assert.Equal(6, config.Places.Count);
+        foreach (MeetingPlace place in config.Places)
+        {
+            string key = "place." + place.Id;
+            Assert.Equal(english[key], place.Name);
+            Assert.Equal(spanish[key], place.DisplayName(k => spanish[k]));
+            place.Name = key;
+            Assert.Equal(spanish[key], place.DisplayName(k => spanish[k]));
+            place.Name = "My spot";
+            Assert.Equal("My spot", place.DisplayName(k => spanish[k]));
+        }
+    }
+
     [Fact]
     public void DefaultConfigIsLeftUnchanged()
     {

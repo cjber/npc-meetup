@@ -7,11 +7,22 @@ namespace NpcMeetup;
 /// <summary>A spot a villager can be asked to meet at.</summary>
 public sealed class MeetingPlace
 {
+    private static readonly Dictionary<string, string> DefaultNames = ModConfig.DefaultPlaces().ToDictionary(p => p.Id, p => p.Name);
+
     /// <summary>Stable id used in saves and console commands.</summary>
     public string Id { get; set; } = "";
 
     /// <summary>Name shown in menus and dialogue.</summary>
     public string Name { get; set; } = "";
+
+    /// <summary>Translate built-in names and their stored keys, preserving player edits.</summary>
+    public string DisplayName(Func<string, string> translate)
+    {
+        string key = "place." + this.Id;
+        return DefaultNames.TryGetValue(this.Id, out string? name) && (this.Name == name || this.Name == key)
+            ? translate(key)
+            : this.Name;
+    }
 
     /// <summary>Game location name, for example <c>Saloon</c> or <c>Town</c>.</summary>
     public string Location { get; set; } = "";
@@ -224,11 +235,11 @@ public sealed class ModConfig
 
     public static List<MeetingPlace> DefaultPlaces() => new()
     {
-        new() { Id = "saloon", Name = "place.saloon", Location = "Saloon", X = 15, Y = 21, Facing = 2, OpenFrom = 1200, OpenTo = 2400 },
-        new() { Id = "square", Name = "place.square", Location = "Town", X = 28, Y = 67, Facing = 2, Outdoors = true },
-        new() { Id = "beach", Name = "place.beach", Location = "Beach", X = 30, Y = 20, Facing = 2, Outdoors = true },
-        new() { Id = "lake", Name = "place.lake", Location = "Mountain", X = 47, Y = 26, Facing = 2, Outdoors = true },
-        new() { Id = "forest", Name = "place.forest", Location = "Forest", X = 70, Y = 50, Facing = 2, Outdoors = true },
-        new() { Id = "museum", Name = "place.museum", Location = "ArchaeologyHouse", X = 20, Y = 11, Facing = 2, OpenFrom = 800, OpenTo = 1800 },
+        new() { Id = "saloon", Name = "the Stardrop Saloon", Location = "Saloon", X = 15, Y = 21, Facing = 2, OpenFrom = 1200, OpenTo = 2400 },
+        new() { Id = "square", Name = "the town square", Location = "Town", X = 28, Y = 67, Facing = 2, Outdoors = true },
+        new() { Id = "beach", Name = "the beach", Location = "Beach", X = 30, Y = 20, Facing = 2, Outdoors = true },
+        new() { Id = "lake", Name = "the mountain lake", Location = "Mountain", X = 47, Y = 26, Facing = 2, Outdoors = true },
+        new() { Id = "forest", Name = "Cindersap Forest", Location = "Forest", X = 70, Y = 50, Facing = 2, Outdoors = true },
+        new() { Id = "museum", Name = "the museum", Location = "ArchaeologyHouse", X = 20, Y = 11, Facing = 2, OpenFrom = 800, OpenTo = 1800 },
     };
 }
