@@ -37,7 +37,7 @@ Press **N** with nobody beside you to see your planned meetups and cancel one.
 
 ![The planned meetups menu](docs/screenshots/plans-menu.png)
 
-*Pressing N with nobody beside you lists Clint at the saloon and Abigail at the town square, and picking one offers to cancel it.*
+*The planned meetups menu lists Clint at the saloon every week with a streak of 3, and Abigail at the town square, and picking one offers to cancel it.*
 
 ## Features
 
@@ -80,6 +80,10 @@ Talk to them at the spot for +80 friendship. Arriving after the start time still
 ### Missing it
 
 If you never come, they lose 50 friendship and a note says they waited. A weekly meetup ends and its streak is lost.
+
+![A missed meetup note](docs/screenshots/missed-meetup.png)
+
+*On the farm at 5:00 pm after missing the 3:00 pm meetup, with the note "Abigail waited for you at the town square, but you never came."*
 
 ### Refusals
 
@@ -142,7 +146,7 @@ SKIP_MOD_BUILD=1 scripts/gate.sh
 
 With Stardew Valley installed, `scripts/gate.sh` also builds the mod and packages `dist/npc-meetup.zip`. Building needs the .NET 6 SDK; the tests need .NET 8. The build finds the Steam install automatically, or reads `GamePath` from `stardewvalley.targets`.
 
-`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup, a kept weekly meetup plans the next week, a rained-off one carries on and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
+`scripts/capture.sh` runs the game on its own display in a fresh new game the capture helper creates, takes every screenshot in `docs/screenshots` and checks that cancelling restores a schedule, bad weather turns down a beach meetup, a kept weekly meetup plans the next week, a rained-off one carries on, a missed meetup lowers friendship and planned meetups survive a save and reload. `python3 scripts/icon.py` redraws the icon.
 
 ## Support
 
